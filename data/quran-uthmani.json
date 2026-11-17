@@ -1699,6 +1699,175 @@
       }
     ]
   },
+  "108": {
+    "name": "Al-Kawthar — الكوثر",
+    "ayat": [
+      {
+        "surahId": 108,
+        "ayahNumber": 1,
+        "arabic": "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ",
+        "words": [
+          "إِنَّا",
+          "أَعْطَيْنَاكَ",
+          "الْكَوْثَرَ"
+        ],
+        "transliteration": "Innā a'ṭaynākal-kawthar",
+        "translation": "Indeed, We have granted you, [O Muhammad], al-Kawthar.",
+        "tajweedMap": {
+          "0": [
+            {
+              "rule": "ghunna",
+              "description": "Ghunna on Nun Mushaddadah (hold for 2 counts)."
+            },
+            {
+              "rule": "madd",
+              "description": "Madd Ja'iz Munfasil: Elongate for 4-5 counts before Hamza."
+            }
+          ]
+        }
+      },
+      {
+        "surahId": 108,
+        "ayahNumber": 2,
+        "arabic": "فَصَلِّ لِرَبِّكَ وَانْحَرْ",
+        "words": [
+          "فَصَلِّ",
+          "لِرَبِّكَ",
+          "وَانْحَرْ"
+        ],
+        "transliteration": "Fa-ṣalli li-rabbika wan-ḥar",
+        "translation": "So pray to your Lord and sacrifice [to Him alone].",
+        "tajweedMap": {
+          "2": [
+            {
+              "rule": "izhar",
+              "description": "Izhar Halqi: Pronounce Nun Sakinah clearly before Ha."
+            }
+          ]
+        }
+      },
+      {
+        "surahId": 108,
+        "ayahNumber": 3,
+        "arabic": "إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ",
+        "words": [
+          "إِنَّ",
+          "شَانِئَكَ",
+          "هُوَ",
+          "الْأَبْتَرُ"
+        ],
+        "transliteration": "Inna shāni'aka huwal-abtar",
+        "translation": "Indeed, your enemy is the one cut off.",
+        "tajweedMap": {
+          "0": [
+            {
+              "rule": "ghunna",
+              "description": "Ghunna on Nun Mushaddadah (hold for 2 counts)."
+            }
+          ],
+          "3": [
+            {
+              "rule": "qalqala",
+              "description": "Qalqala Sughra on Ba Sakinah."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "110": {
+    "name": "An-Nasr — النصر",
+    "ayat": [
+      {
+        "surahId": 110,
+        "ayahNumber": 1,
+        "arabic": "إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ",
+        "words": [
+          "إِذَا",
+          "جَاءَ",
+          "نَصْرُ",
+          "اللَّهِ",
+          "وَالْفَتْحُ"
+        ],
+        "transliteration": "Idhā jā'a naṣrullāhi wal-fatḥ",
+        "translation": "When the victory of Allah has come and the conquest,",
+        "tajweedMap": {
+          "1": [
+            {
+              "rule": "madd",
+              "description": "Madd Wajib Muttasil: Elongate for 4-5 counts."
+            }
+          ]
+        }
+      },
+      {
+        "surahId": 110,
+        "ayahNumber": 2,
+        "arabic": "وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا",
+        "words": [
+          "وَرَأَيْتَ",
+          "النَّاسَ",
+          "يَدْخُلُونَ",
+          "فِي",
+          "دِينِ",
+          "اللَّهِ",
+          "أَفْوَاجًا"
+        ],
+        "transliteration": "Wa ra'aytan-nāsa yadkhulūna fī dīnillāhi afwājā",
+        "translation": "And you see the people entering into the religion of Allah in multitudes,",
+        "tajweedMap": {
+          "1": [
+            {
+              "rule": "ghunna",
+              "description": "Ghunna on Nun Mushaddadah."
+            }
+          ],
+          "2": [
+            {
+              "rule": "qalqala",
+              "description": "Qalqala Sughra on Dal Sakinah."
+            }
+          ],
+          "6": [
+            {
+              "rule": "madd",
+              "description": "Madd 'Iwad on stopping with Tanween Fatha."
+            }
+          ]
+        }
+      },
+      {
+        "surahId": 110,
+        "ayahNumber": 3,
+        "arabic": "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا",
+        "words": [
+          "فَسَبِّحْ",
+          "بِحَمْدِ",
+          "رَبِّكَ",
+          "وَاسْتَغْفِرْهُ",
+          "إِنَّهُ",
+          "كَانَ",
+          "تَوَّابًا"
+        ],
+        "transliteration": "Fa-sabbiḥ bi-ḥamdi rabbika wastaghfirh, innahū kāna tawwābā",
+        "translation": "Then exalt [Him] with praise of your Lord and ask forgiveness of Him. Indeed, He is ever Accepting of repentance.",
+        "tajweedMap": {
+          "4": [
+            {
+              "rule": "ghunna",
+              "description": "Ghunna on Nun Mushaddadah."
+            }
+          ],
+          "6": [
+            {
+              "rule": "madd",
+              "description": "Madd 'Iwad on stopping with Tanween Fatha."
+            }
+          ]
+        }
+      }
+    ]
+  },
   "112": {
     "name": "Al-Ikhlas — الإخلاص",
     "ayat": [

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Header from "@/components/Layout/Header";
 import BottomNav from "@/components/Layout/BottomNav";
 import { QariAudioManager } from "@/lib/qariAudio";
-import { saveLearningProgress, getLearningProgress } from "@/lib/progress";
+import { saveLearningProgress, getLearningProgress, saveLastPosition } from "@/lib/progress";
 import { trackEvent } from "@/lib/analytics/ga";
 
 interface JoiningStep {
@@ -115,16 +115,36 @@ export default function JoiningPage() {
   const step = lesson.steps[currentStep];
 
   useEffect(() => {
-    // Load progress
+    // Load progress and restore last active lesson index
     const prog = getLearningProgress();
     const loadedCompletions = JOINING_LESSONS.map((l) =>
       prog.some((p) => p.track === "joining" && p.lesson_id === l.id && p.completed)
     );
     setCompletedQuizzes(loadedCompletions);
 
-    // Track lesson start event
-    trackEvent("lesson_start", "learning", lesson.id);
-  }, [activeLessonIdx]);
+    if (typeof window !== "undefined") {
+      const savedJoining = localStorage.getItem("tilawa_last_joining_idx");
+      if (savedJoining !== null && !isNaN(parseInt(savedJoining, 10))) {
+        setActiveLessonIdx(Math.min(JOINING_LESSONS.length - 1, Math.max(0, parseInt(savedJoining, 10))));
+      } else {
+        const firstIncomplete = loadedCompletions.findIndex((c) => !c);
+        if (firstIncomplete !== -1) {
+          setActiveLessonIdx(firstIncomplete);
+        }
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (lesson) {
+      // Track lesson start event and persist position
+      trackEvent("lesson_start", "learning", lesson.id);
+      saveLastPosition("joining", lesson.id, activeLessonIdx);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("tilawa_last_joining_idx", String(activeLessonIdx));
+      }
+    }
+  }, [activeLessonIdx, lesson]);
 
   const setCompletedQuizzes = (completions: boolean[]) => {
     setCompletedLessons(completions);

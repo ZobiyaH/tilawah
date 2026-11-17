@@ -101,13 +101,13 @@ export function useContinuousASR(isListening: boolean) {
 
     // Higher threshold on mobile to avoid ambient mic noise keeping chunks open forever.
     // Desktop can use a tighter threshold since mic quality is better.
-    const SILENCE_THRESHOLD = isMobile ? 0.015 : 0.005;
-    const END_OF_SPEECH_MS = isMobile ? 400 : 250;
+    const SILENCE_THRESHOLD = isMobile ? 0.015 : 0.006;
+    const END_OF_SPEECH_MS = isMobile ? 350 : 180;
     // Hard cap: flush chunk even if speech is still detected (prevents indefinitely open
     // chunks on mobile where RMS never truly dips below threshold).
-    const MAX_CHUNK_MS = isMobile ? 3500 : 4000;
+    const MAX_CHUNK_MS = isMobile ? 3500 : 7000;
     // Hard absolute cap regardless of speech — forces a flush so mobile never hangs
-    const HARD_CAP_MS = isMobile ? 6000 : 8000;
+    const HARD_CAP_MS = isMobile ? 6000 : 14000;
 
     let silenceStartTime: number | null = null;
     let utteranceStartTime: number = Date.now();
@@ -185,15 +185,18 @@ export function useContinuousASR(isListening: boolean) {
               processSpeechRef.current(finalAlternatives);
               const afterIdx = useRecitationStore.getState().wordIndex;
               if (afterIdx > beforeIdx) {
-                lastAdvancedWordIndex = afterIdx - 1;
+                lastAdvancedWordIndex = afterIdx; // track the new index (not afterIdx-1)
               }
             }
           }
         };
 
         rec.onend = () => {
-          // Reset the per-utterance anchor when Web Speech session ends
-          lastAdvancedWordIndex = -1;
+          // Only reset the per-utterance anchor if we're still actively listening.
+          // Do NOT reset if stopped — avoids re-processing stale buffered audio on restart.
+          if (activeRef.current) {
+            lastAdvancedWordIndex = -1;
+          }
           if (activeRef.current && isRecognitionRunning) {
             setTimeout(() => {
               if (
@@ -322,7 +325,11 @@ export function useContinuousASR(isListening: boolean) {
             }
           });
 
-          startNewRecorderCycle();
+          // Start the next recording cycle immediately so there is no gap in audio capture,
+          // but only if still actively listening.
+          if (activeRef.current) {
+            startNewRecorderCycle();
+          }
 
           const audioBlob = await finalizeBlobPromise;
 
@@ -344,11 +351,15 @@ export function useContinuousASR(isListening: boolean) {
           const isPlaying = useRecitationStore.getState().isAudioPlaying;
           if (!isPlaying && activeRef.current) {
             try {
-              const currentWordIndex = useRecitationStore.getState().wordIndex;
-              //const _wordsList = useRecitationStore.getState().allWords;
+              const { wordIndex: currentWordIndex, allWords: wordsList } = useRecitationStore.getState();
 
-              // Neutral Quranic prompt to avoid Whisper hallucinating the expected text
-              const promptText = "تلاوة القرآن الكريم قراءة واضحة باللغة العربية الفصحى";
+              // Use the current ayah text as the Whisper prompt so it transcribes the full phrase accurately
+              const currentAyahWords = wordsList
+                .filter((w) => w.ayahData === wordsList[currentWordIndex]?.ayahData)
+                .map((w) => w.arabic)
+                .join(" ");
+              const promptText = currentAyahWords ||
+                "تلاوة القرآن الكريم قراءة واضحة باللغة العربية الفصحى";
 
               const formData = new FormData();
               formData.append("audio", audioBlob);
@@ -475,6 +486,14 @@ export function useContinuousASR(isListening: boolean) {
           recognitionRef.current.stop();
         } catch {}
         recognitionRef.current = null;
+      }
+      // Immediately stop any in-progress recording so finishUtteranceAndSend
+      // cannot kick off another cycle or submit audio after the user stops.
+      if (localRecorder && (localRecorder as MediaRecorder).state === "recording") {
+        try { (localRecorder as MediaRecorder).stop(); } catch {}
+      }
+      if (localStream) {
+        (localStream as MediaStream).getTracks().forEach((t) => t.stop());
       }
     }
 

@@ -10,7 +10,7 @@ import BottomNav from "@/components/Layout/BottomNav";
 import SettingsDrawer from "@/components/UI/SettingsDrawer";
 import MakhrajDiagram, { MakhrajPoint } from "@/components/Learning/MakhrajDiagram";
 import { QariAudioManager } from "@/lib/qariAudio";
-import { saveLearningProgress, getLearningProgress } from "@/lib/progress";
+import { saveLearningProgress, getLearningProgress, saveLastPosition } from "@/lib/progress";
 import { arabicSimilarity } from "@/lib/arabic/similarity";
 import { stripDiacritics } from "@/lib/arabic/normalize";
 import { transcribeAudio } from "@/lib/speech/transcribe";
@@ -423,8 +423,12 @@ export default function LetterLessonPage() {
       return;
     }
 
-    // Track lesson start event
+    // Track lesson start event and persist last learning position immediately
     trackEvent("lesson_start", "learning", `letter_${letterId}`);
+    saveLastPosition("letters", `letter_${letterId}`);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("tilawa_last_letter_idx", String(letterId));
+    }
 
     // Load progress
     const prog = getLearningProgress();

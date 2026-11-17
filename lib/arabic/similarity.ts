@@ -74,7 +74,26 @@ const PHONETIC_DICT: Record<string, string[]> = {
   "البيّنة": ["al-bayyinah", "bayyinah", "al-bayyina", "bayyina", "al-bayyinatu"],
   "البينة": ["al-bayyinah", "bayyinah", "al-bayyina", "bayyina", "al-bayyinatu"],
   "منفكين": ["munfakkeena", "munfakkeen", "munfakkin"],
-  "البرية": ["al-bariyyah", "bariyyah", "al-bariyya", "bariyya"]
+  "البرية": ["al-bariyyah", "bariyyah", "al-bariyya", "bariyya"],
+  // Al-Kawthar
+  "الكوثر": ["al-kawthar", "kawthar", "alkawthar"],
+  "اعطيناك": ["a'tainaka", "aataynaak", "a'taynaaka", "aataynaka"],
+  "أعطيناك": ["a'tainaka", "aataynaak", "a'taynaaka", "aataynaka"],
+  "فصل": ["fasalli", "fa salli"],
+  "وانحر": ["wanhar", "wan-har"],
+  "شانئك": ["shani'aka", "shaniaka", "shani-ak"],
+  "الابتر": ["al-abtar", "abtar", "alabtar"],
+  "الأبتر": ["al-abtar", "abtar", "alabtar"],
+  // An-Nasr
+  "النصر": ["an-nasr", "nasr", "annasr"],
+  "والفتح": ["wal-fath", "walfath", "fath"],
+  "يدخلون": ["yadkhuloona", "yadkhuloon", "yadkholoon"],
+  "افواجا": ["afwaaja", "afwaajan", "afwaja"],
+  "أفواجا": ["afwaaja", "afwaajan", "afwaja"],
+  "فسبح": ["fasabbih", "fa sabbih"],
+  "بحمد": ["bihamdi", "bi hamdi"],
+  "واستغفره": ["wastaghfirh", "wastaghfirhu", "wa istaghfirh"],
+  "توابا": ["tawwaaba", "tawwaaban", "tawwaba"]
 };
 
 export interface CheckResult {
@@ -85,7 +104,8 @@ export interface CheckResult {
 
 /**
  * Calculates similarity score between 0.0 and 1.0 for two Arabic words.
- * Strict token-to-token comparison handling Uthmani variations, prefixes (al-, wal-, bil-), and phonetic edits.
+ * Handles Uthmani variations, prefixes (al-, wal-, bil-), phonetic edits,
+ * and partial suffix matching for Whisper tokens that include conjunctions.
  */
 export function arabicSimilarity(spoken: string, reference: string): number {
   const ns = normalizeArabic(spoken);
@@ -93,19 +113,27 @@ export function arabicSimilarity(spoken: string, reference: string): number {
   if (!ns || !nr) return 0;
   if (ns === nr) return 1.0;
 
-  // Short words (length <= 2, e.g. من, ما, لم, في, هو, قل):
+  // Short words (length <= 2, e.g. من, ما, لم, في, هو):
   // Must match strictly to prevent false positives between completely different short words.
+  // Exception: if one side is 3 chars and within 1 edit of the other, still allow it.
   if (ns.length <= 2 || nr.length <= 2) {
-    return ns === nr ? 1.0 : 0.0;
+    if (ns === nr) return 1.0;
+    // Allow 1-edit tolerance when one word is 3 chars (e.g. قل vs قال)
+    if (Math.abs(ns.length - nr.length) <= 1 && arabicLevenshtein(ns, nr) <= 1) {
+      return 0.80;
+    }
+    return 0.0;
   }
 
-  // 3-letter words: allow 1 edit only if it's an Alif/Waw/Ya elongation difference
+  // 3-letter words: allow up to 2 edits with graduated scores
   if (ns.length === 3 && nr.length === 3) {
     const dist = arabicLevenshtein(ns, nr);
     if (dist === 0) return 1.0;
-    if (dist === 1) {
+    if (dist === 1) return 0.88; // single edit — close enough for most recitation variants
+    if (dist === 2) {
+      // 2 edits on a 3-letter word: only accept if at least one is a weak/elongation letter
       const hasWeakLetter = /[اوي]/.test(ns) || /[اوي]/.test(nr);
-      return hasWeakLetter ? 0.82 : 0.0;
+      return hasWeakLetter ? 0.72 : 0.0;
     }
     return 0.0;
   }
@@ -118,6 +146,7 @@ export function arabicSimilarity(spoken: string, reference: string): number {
   }
 
   // Prefix handling (al-, wal-, bil-, fal-, kal-, lil-, etc.)
+  // Also handles Whisper joining a conjunction prefix onto the word (e.g. وفسبح → فسبح)
   const prefixes = ["وال", "بال", "فال", "كال", "لل", "ال", "و", "ف", "ب", "ل", "ك"];
   for (const p of prefixes) {
     // Never strip 1-letter prefixes from words shorter than 4 letters (avoids corrupting roots like لم, له, كفر)
@@ -131,7 +160,11 @@ export function arabicSimilarity(spoken: string, reference: string): number {
         return 0.92;
       }
       if (sub.length >= 3 && nr.length >= 3 && arabicLevenshtein(sub, nr) <= 1) {
-        return 0.86;
+        return 0.88;
+      }
+      // Allow 2 edits on longer words (Whisper diacritical variance)
+      if (sub.length >= 5 && nr.length >= 5 && arabicLevenshtein(sub, nr) <= 2) {
+        return 0.80;
       }
     }
     if (nr.startsWith(p) && !ns.startsWith(p)) {
@@ -140,7 +173,10 @@ export function arabicSimilarity(spoken: string, reference: string): number {
         return 0.92;
       }
       if (sub.length >= 3 && ns.length >= 3 && arabicLevenshtein(sub, ns) <= 1) {
-        return 0.86;
+        return 0.88;
+      }
+      if (sub.length >= 5 && ns.length >= 5 && arabicLevenshtein(sub, ns) <= 2) {
+        return 0.80;
       }
     }
   }
@@ -149,6 +185,10 @@ export function arabicSimilarity(spoken: string, reference: string): number {
   if (maxLen === 0) return 1.0;
 
   const dist = arabicLevenshtein(ns, nr);
+  // For longer words (>= 6 chars) use a more generous formula — Whisper may add/drop a letter
+  if (maxLen >= 6 && dist <= 2) {
+    return Math.max(0.78, 1 - dist / maxLen);
+  }
   return Math.max(0, 1 - dist / maxLen);
 }
 
@@ -163,16 +203,16 @@ export function checkWord(
 ): CheckResult {
   const alternatives = Array.isArray(spokenAlternatives) ? spokenAlternatives : [spokenAlternatives];
   
-  // Stricter, accurate thresholds to eliminate false positives
-  let correctThreshold = 0.78;
-  let tajweedThreshold = 0.68;
+  // Thresholds: balanced to accept genuine recitation while rejecting clear misreads
+  let correctThreshold = 0.72;
+  let tajweedThreshold = 0.60;
 
   if (recitationLevel === 'beginner' || confidentReciterMode) {
-    correctThreshold = 0.72;
-    tajweedThreshold = 0.62;
+    correctThreshold = 0.65;
+    tajweedThreshold = 0.55;
   } else if (recitationLevel === 'advanced') {
-    correctThreshold = 0.86;
-    tajweedThreshold = 0.78;
+    correctThreshold = 0.82;
+    tajweedThreshold = 0.70;
   }
 
   let bestResult: CheckResult = { status: 'error', similarity: 0, tajweedIssue: null };

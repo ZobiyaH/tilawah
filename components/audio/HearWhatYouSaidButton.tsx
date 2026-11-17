@@ -43,10 +43,13 @@ export default function HearWhatYouSaidButton({
       userAudioVault.stop();
       setIsPlaying(false);
     } else {
+      setIsPlaying(true);
       try {
         await userAudioVault.playRecording(recordingKey);
       } catch (err) {
         console.warn("Failed to play user recording:", err);
+      } finally {
+        setIsPlaying(userAudioVault.isPlaying());
       }
     }
   };
@@ -76,7 +79,7 @@ export default function HearWhatYouSaidButton({
           <div
             className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
               isPlaying
-                ? "bg-sky-600 text-white shadow-sm"
+                ? "bg-sky-600 text-black shadow-sm"
                 : "bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300"
             }`}
           >
@@ -105,9 +108,9 @@ export default function HearWhatYouSaidButton({
           disabled={!hasAudio}
           className={`w-full sm:w-auto px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer shadow-sm ${
             isPlaying
-              ? "bg-sky-600 hover:bg-sky-700 text-white"
+              ? "bg-sky-600 hover:bg-sky-700 !text-green"
               : hasAudio
-              ? "bg-sky-600/10 hover:bg-sky-600 hover:text-white text-sky-800 dark:text-sky-300 border border-sky-600/30"
+              ? "bg-sky-600/10 hover:bg-sky-600 text-sky-800 dark:text-sky-300 hover:!text-green border border-sky-600/30"
               : "bg-zinc-200 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed border border-transparent"
           }`}
         >
@@ -135,9 +138,9 @@ export default function HearWhatYouSaidButton({
       disabled={!hasAudio}
       className={`group relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-black text-[11px] tracking-wider uppercase select-none transition-all duration-200 active:scale-95 shadow-2xs ${
         isPlaying
-          ? "bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-md ring-2 ring-sky-400/40"
+          ? "bg-gradient-to-r from-sky-600 to-indigo-600 !text-white shadow-md ring-2 ring-sky-400/40"
           : hasAudio
-          ? "bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 dark:hover:bg-sky-900/60 border border-sky-600/30 text-sky-800 dark:text-sky-300 hover:shadow-xs"
+          ? "bg-sky-50 hover:bg-sky-600 dark:bg-sky-950/40 dark:hover:bg-sky-600 border border-sky-600/30 text-sky-800 dark:text-sky-300 hover:!text-white hover:shadow-xs"
           : "bg-zinc-100 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800 text-zinc-400 opacity-60 cursor-not-allowed"
       } ${className}`}
       title={hasAudio ? "Listen to your recorded pronunciation" : "Recite to record voice"}

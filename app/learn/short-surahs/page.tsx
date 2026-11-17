@@ -14,7 +14,7 @@ import MicCheckModal from "@/components/Listening/MicCheckModal";
 import { useRecitationStore } from "@/lib/store/recitationStore";
 import { getSurahData } from "@/lib/quran/quranData";
 import { QariAudioManager } from "@/lib/qariAudio";
-import { saveLearningProgress } from "@/lib/progress";
+import { saveLearningProgress, saveLastPosition } from "@/lib/progress";
 import { trackEvent } from "@/lib/analytics/ga";
 import { arabicSimilarity } from "@/lib/arabic/similarity";
 import { normalizeArabic } from "@/lib/arabic/normalize";
@@ -25,11 +25,12 @@ import HearWhatYouSaidButton from "@/components/audio/HearWhatYouSaidButton";
 const SHORT_SURAHS = [
   { id: "1", name: "Al-Fatiha", arName: "الفاتحة", totalAyat: 7, isAvailable: true },
   { id: "98", name: "Al-Bayyinah", arName: "البينة", totalAyat: 8, isAvailable: true },
+  { id: "108", name: "Al-Kawthar", arName: "الكوثر", totalAyat: 3, isAvailable: true },
+  { id: "110", name: "An-Nasr", arName: "النصر", totalAyat: 3, isAvailable: true },
   { id: "112", name: "Al-Ikhlas", arName: "الإخلاص", totalAyat: 4, isAvailable: true },
   { id: "113", name: "Al-Falaq", arName: "الفلق", totalAyat: 5, isAvailable: true },
   { id: "114", name: "An-Nas", arName: "الناس", totalAyat: 6, isAvailable: true },
   { id: "103", name: "Al-Asr", arName: "العصر", totalAyat: 3, isAvailable: false },
-  { id: "108", name: "Al-Kawthar", arName: "الكوثر", totalAyat: 3, isAvailable: false },
   { id: "111", name: "Al-Masad", arName: "المسد", totalAyat: 5, isAvailable: false },
   { id: "105", name: "Al-Fil", arName: "الفيل", totalAyat: 5, isAvailable: false },
   { id: "106", name: "Quraish", arName: "قريش", totalAyat: 4, isAvailable: false },
@@ -40,6 +41,20 @@ export default function ShortSurahsPage() {
   const [micCheckOpen, setMicCheckOpen] = useState(false);
   const [selectedSurahIdx, setSelectedSurahIdx] = useState(0); 
   const [activePhase, setActivePhase] = useState<1 | 2 | 3 | 4>(1);
+
+  // Restore saved surah & phase on initial mount
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedIdx = localStorage.getItem("tilawa_last_short_surah_idx");
+      if (savedIdx !== null && !isNaN(parseInt(savedIdx, 10))) {
+        setSelectedSurahIdx(Math.min(SHORT_SURAHS.length - 1, Math.max(0, parseInt(savedIdx, 10))));
+      }
+      const savedPhase = localStorage.getItem("tilawa_last_short_surah_phase");
+      if (savedPhase !== null && [1, 2, 3, 4].includes(parseInt(savedPhase, 10))) {
+        setActivePhase(parseInt(savedPhase, 10) as 1 | 2 | 3 | 4);
+      }
+    }
+  }, []);
 
   // Surah Data
   const surahMeta = SHORT_SURAHS[selectedSurahIdx];
@@ -81,7 +96,12 @@ export default function ShortSurahsPage() {
 
   useEffect(() => {
     trackEvent("recitation_start", "engagement", `surah_${surahMeta.id}`);
-  }, [selectedSurahIdx, surahMeta.id]);
+    saveLastPosition("short-surahs", surahMeta.id, activePhase);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("tilawa_last_short_surah_idx", String(selectedSurahIdx));
+      localStorage.setItem("tilawa_last_short_surah_phase", String(activePhase));
+    }
+  }, [selectedSurahIdx, surahMeta.id, activePhase]);
 
   useEffect(() => {
     setPlayingAyahIdx(null);

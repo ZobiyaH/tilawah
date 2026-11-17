@@ -47,18 +47,26 @@ export default function ArabicLettersPage() {
     const prog = getLearningProgress().filter((p) => p.track === "letters");
     setProgress(prog);
 
-    // Find the first incomplete letter index
+    // Find active letter index: prioritize user's last visited letter if available, else first incomplete
     let activeIdx = 0;
-    for (let i = 0; i < 28; i++) {
-      const lessonId = `letter_${i}`;
-      const completed = prog.some((p) => p.lesson_id === lessonId && p.completed);
-      if (!completed) {
-        activeIdx = i;
-        break;
+    if (typeof window !== "undefined") {
+      const savedLetter = localStorage.getItem("tilawa_last_letter_idx");
+      if (savedLetter !== null && !isNaN(parseInt(savedLetter, 10))) {
+        activeIdx = Math.min(27, Math.max(0, parseInt(savedLetter, 10)));
       }
-      // If we made it to the end and all are completed
-      if (i === 27) {
-        activeIdx = 28; // All completed
+    }
+
+    if (activeIdx === 0) {
+      for (let i = 0; i < 28; i++) {
+        const lessonId = `letter_${i}`;
+        const completed = prog.some((p) => p.lesson_id === lessonId && p.completed);
+        if (!completed) {
+          activeIdx = i;
+          break;
+        }
+        if (i === 27) {
+          activeIdx = 28;
+        }
       }
     }
     setActiveLessonIdx(activeIdx);

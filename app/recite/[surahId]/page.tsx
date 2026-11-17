@@ -87,12 +87,15 @@ export default function RecitationPage() {
 
   const currentWordToken = allWords[wordIndex];
 
-  // Sync position to local/supabase
+  // Sync position to local/supabase continuously regardless of mode
   useEffect(() => {
-    if (surahId && wordIndex >= 0 && recitationMode === "continuous") {
+    if (surahId && wordIndex >= 0) {
       saveLastPosition("surahs", surahId, wordIndex);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(`tilawa_surah_pos_${surahId}`, String(wordIndex));
+      }
     }
-  }, [surahId, wordIndex, recitationMode]);
+  }, [surahId, wordIndex]);
 
   // Advance to next verse (for Verse-by-Verse mode)
   const advanceAyah = () => {
@@ -356,11 +359,24 @@ export default function RecitationPage() {
       loadSurah(surahId, surahData.name, surahData.ayat);
       trackEvent("recitation_start", "engagement", `surah_${surahId}`);
 
-      // Restore last position if it matches this surah
-      
-      const lastPos = getLastPosition();
-      if (lastPos && lastPos.track === "surahs" && lastPos.lessonId === surahId) {
-        useRecitationStore.setState({ wordIndex: lastPos.wordIndex });
+      // Restore last position for this surah (specific surah memory or global last position)
+      let restoredIndex = 0;
+      if (typeof window !== "undefined") {
+        const savedSurahWord = localStorage.getItem(`tilawa_surah_pos_${surahId}`);
+        if (savedSurahWord !== null && !isNaN(parseInt(savedSurahWord, 10))) {
+          restoredIndex = parseInt(savedSurahWord, 10);
+        }
+      }
+
+      if (restoredIndex === 0) {
+        const lastPos = getLastPosition();
+        if (lastPos && lastPos.track === "surahs" && lastPos.lessonId === surahId && typeof lastPos.wordIndex === "number") {
+          restoredIndex = lastPos.wordIndex;
+        }
+      }
+
+      if (restoredIndex > 0) {
+        useRecitationStore.setState({ wordIndex: restoredIndex });
       }
     } else {
       router.push("/recite");

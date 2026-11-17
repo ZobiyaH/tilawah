@@ -13,7 +13,7 @@ import { preloadAudio, getWordAudio } from "../audio/qariCDN";
 // Prevents double-advancing from near-simultaneous Web Speech interim + final events.
 const lastAdvanceTimeByIndex = new Map<number, number>();
 // Minimum milliseconds between consecutive advances on the same wordIndex
-const ADVANCE_COOLDOWN_MS = 400;
+const ADVANCE_COOLDOWN_MS = 200;
 
 interface RecitationState {
   currentSurahId: string;
@@ -329,36 +329,44 @@ export const useRecitationStore = create<RecitationState>((set, get) => {
           let matchedCount = 0;
           const tempResults: MatchResult[] = [];
 
-          // Find start anchor: check where in spokenWords matches the CURRENT wordIndex
+          // Find start anchor: scan spoken words to find where the CURRENT expected word appears.
+          // Also scan up to 2 future expected words so mid-surah starts where Whisper
+          // captures a word or two before the current position.
           let foundAnchor = false;
-          for (let i = 0; i < spokenWords.length; i++) {
-            const check = checkWord(
-              spokenWords[i],
-              allWords[tempExpectedIdx].arabic,
-              recitationLevel,
-              confidentReciterMode,
-            );
-            if (check.status === "correct" || check.status === "tajweed") {
-              s = i;
-              foundAnchor = true;
-              break;
-            }
-            // Check if 2 tokens combine to match current word
-            if (i + 1 < spokenWords.length) {
-              const combined = spokenWords[i] + spokenWords[i + 1];
-              const combCheck = checkWord(
-                combined,
-                allWords[tempExpectedIdx].arabic,
+          for (let i = 0; i < spokenWords.length && !foundAnchor; i++) {
+            // Try matching spoken[i] against current expected (or next 1 expected word)
+            for (let ahead = 0; ahead <= 1 && tempExpectedIdx + ahead < allWords.length; ahead++) {
+              const checkIdx = tempExpectedIdx + ahead;
+              const check = checkWord(
+                spokenWords[i],
+                allWords[checkIdx].arabic,
                 recitationLevel,
                 confidentReciterMode,
               );
-              if (
-                combCheck.status === "correct" ||
-                combCheck.status === "tajweed"
-              ) {
+              if (check.status === "correct" || check.status === "tajweed") {
                 s = i;
+                tempExpectedIdx = checkIdx; // may skip 1 expected word to sync
                 foundAnchor = true;
                 break;
+              }
+              // Check if 2 tokens combine to match this expected word
+              if (i + 1 < spokenWords.length) {
+                const combined = spokenWords[i] + spokenWords[i + 1];
+                const combCheck = checkWord(
+                  combined,
+                  allWords[checkIdx].arabic,
+                  recitationLevel,
+                  confidentReciterMode,
+                );
+                if (
+                  combCheck.status === "correct" ||
+                  combCheck.status === "tajweed"
+                ) {
+                  s = i;
+                  tempExpectedIdx = checkIdx;
+                  foundAnchor = true;
+                  break;
+                }
               }
             }
           }
@@ -472,13 +480,18 @@ export const useRecitationStore = create<RecitationState>((set, get) => {
             }));
           }
         } else {
-          // If the user spoke distinct non-matching words (and it did NOT match the expected current word)
-          // only trigger retry mode after multiple mispronunciations so smooth natural recitation isn't prematurely interrupted
+          // Only trigger retry mode when we have strong evidence the user said something
+          // clearly wrong — require >= 3 non-matching tokens (or a single long word >= 4 chars)
+          // so that brief ambient sounds / filler words don't interrupt the flow.
           const nonMatchingTokens = spokenAlternatives
             .flatMap((alt) => alt.trim().split(/\s+/))
-            .filter((tok) => tok.length >= 2);
+            .filter((tok) => tok.length >= 3); // 3+ chars: skip very short noise tokens
 
-          if (nonMatchingTokens.length >= 1 && allWords[wordIndex]) {
+          // Count distinct non-matching tokens (not just any tokens)
+          const hasStrongMismatch = nonMatchingTokens.length >= 2 ||
+            nonMatchingTokens.some((tok) => normalizeArabic(tok).length >= 4);
+
+          if (hasStrongMismatch && allWords[wordIndex]) {
             const currentExpected = allWords[wordIndex];
             const currentExpectedNorm = normalizeArabic(currentExpected.arabic);
 
@@ -498,7 +511,6 @@ export const useRecitationStore = create<RecitationState>((set, get) => {
               const prevRetry = get().retryCount || 0;
               const nextRetry = prevRetry + 1;
 
-              // Instant error detection and audio feedback
               console.log(
                 "[RecitationStore] Word mistake detected at index",
                 wordIndex,
@@ -509,7 +521,7 @@ export const useRecitationStore = create<RecitationState>((set, get) => {
                 recitationState: "retry",
                 correctWord: currentExpected.arabic,
                 retryCount: nextRetry,
-                correctionOverlayOpen: false, // Prevent "irritating short window" from opening automatically
+                correctionOverlayOpen: false,
               });
               get().addFeedback(
                 "error",

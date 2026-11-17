@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ALL_SURAHS } from "../../lib/quran/surahs";
 import { SessionResult, SurahMetadata } from "../../types";
 import Header from "../../components/Layout/Header";
@@ -13,14 +14,16 @@ import NewSurahModal from "../../components/UI/NewSurahModal";
 import { checkNextDayReturn } from "../../lib/progress";
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [hasSessions, setHasSessions] = useState(false);
   const [showRoadmap, setShowRoadmap] = useState(false);
-  const [newSurahModal, setNewSurahModal] = useState<SurahMetadata | null>(null);
+  const [newSurahsList, setNewSurahsList] = useState<SurahMetadata[]>([]);
+  const [bookmarkedSurahs, setBookmarkedSurahs] = useState<Record<string, boolean>>({});
 
   const isSurahNew = (surah: SurahMetadata): boolean => {
-    if (surah.id === "98") return true; // Explicitly active for newly added Surah Al-Bayyinah
+    if (surah.id === "98" || surah.id === "108" || surah.id === "110") return true; // Explicitly active for newly added Surahs
     if (!surah.addedAt) return false;
     const addedTime = new Date(surah.addedAt).getTime();
     const now = Date.now();
@@ -29,10 +32,10 @@ export default function DashboardPage() {
   };
 
   const handleCloseNewSurahModal = () => {
-    if (newSurahModal) {
-      localStorage.setItem(`tilawah_seen_new_surah_${newSurahModal.id}`, "true");
-    }
-    setNewSurahModal(null);
+    newSurahsList.forEach((s) => {
+      localStorage.setItem(`tilawah_seen_new_surah_${s.id}`, "true");
+    });
+    setNewSurahsList([]);
   };
   const [notifiedSurahs, setNotifiedSurahs] = useState<Record<string, boolean>>({});
   const [votes, setVotes] = useState<Record<string, number>>({});
@@ -79,6 +82,16 @@ export default function DashboardPage() {
         }
       }
 
+      // Load bookmarks state
+      const savedBookmarks = localStorage.getItem("tilawah_bookmarked_surahs");
+      if (savedBookmarks) {
+        try {
+          setBookmarkedSurahs(JSON.parse(savedBookmarks));
+        } catch {
+          // Ignore
+        }
+      }
+
       // Load votes state
       const savedVotes = localStorage.getItem("tilawah_surah_votes");
       const defaultVotes: Record<string, number> = {
@@ -100,15 +113,14 @@ export default function DashboardPage() {
         setVotes(defaultVotes);
       }
 
-      // Check for any newly added surahs within 7 days to show popup once
-      const newestSurah = ALL_SURAHS.find(s => s.isImplemented && isSurahNew(s));
-      if (newestSurah) {
-        const seenKey = `tilawah_seen_new_surah_${newestSurah.id}`;
-        if (!localStorage.getItem(seenKey)) {
-          setTimeout(() => {
-            setNewSurahModal(newestSurah);
-          }, 800);
-        }
+      // Check for all newly added surahs since user's last visit to show popup at once
+      const unseenNewSurahs = ALL_SURAHS.filter(
+        (s) => s.isImplemented && isSurahNew(s) && !localStorage.getItem(`tilawah_seen_new_surah_${s.id}`)
+      );
+      if (unseenNewSurahs.length > 0) {
+        setTimeout(() => {
+          setNewSurahsList(unseenNewSurahs);
+        }, 800);
       }
 
       // Check next-day return Moment B
@@ -128,6 +140,12 @@ export default function DashboardPage() {
     const newVotes = { ...votes, [surahId]: (votes[surahId] || 0) + 1 };
     setVotes(newVotes);
     localStorage.setItem("tilawah_surah_votes", JSON.stringify(newVotes));
+  };
+
+  const handleToggleBookmark = (surahId: string) => {
+    const nextState = { ...bookmarkedSurahs, [surahId]: !bookmarkedSurahs[surahId] };
+    setBookmarkedSurahs(nextState);
+    localStorage.setItem("tilawah_bookmarked_surahs", JSON.stringify(nextState));
   };
 
   const filteredSurahs = ALL_SURAHS.filter(
@@ -161,73 +179,114 @@ export default function DashboardPage() {
     const arabicNum = toArabicNum(surah.number);
     const hasNotified = notifiedSurahs[surah.id];
     const isNew = isSurahNew(surah);
+    const isBookmarked = Boolean(bookmarkedSurahs[surah.id]);
 
     return (
       <div
-        className={`card p-5 relative overflow-hidden transition-all flex flex-col justify-between min-h-[155px] border ${
-          isNew
-            ? "border-emerald-500/60 hover:border-emerald-600 shadow-md ring-2 ring-emerald-500/20 bg-gradient-to-b from-emerald-50/40 via-white to-white dark:from-emerald-950/20 dark:via-zinc-900/40 dark:to-zinc-900/40 hover:-translate-y-1 cursor-pointer"
-            : surah.isImplemented
-            ? "border-gold/30 hover:border-gold/80 hover:shadow-lg cursor-pointer bg-white/60 dark:bg-zinc-800/10 hover:-translate-y-0.5"
-            : "bg-zinc-100/50 dark:bg-zinc-800/10 border-zinc-200 dark:border-zinc-800"
+        onClick={() => {
+          if (surah.isImplemented) {
+            router.push(`/recite/${surah.id}`);
+          }
+        }}
+        className={`relative rounded-2xl sm:rounded-3xl p-3 sm:p-5 border shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between overflow-hidden min-h-[160px] sm:min-h-[175px] ${
+            surah.isImplemented
+            ? "bg-white/90 dark:bg-zinc-800/40 border-[#c8993c]/30 hover:border-[#c8993c]/70 hover:shadow-md cursor-pointer"
+            : "bg-zinc-100/60 dark:bg-zinc-800/20 border-zinc-200 dark:border-zinc-800"
         }`}
       >
         {isNew && (
-          <span className="absolute top-2 right-8 px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-emerald-600 text-white z-20 flex items-center gap-1 pointer-events-none select-none">
-            <span className="w-1 h-1 rounded-full bg-white animate-ping inline-block"></span>
-            NEW
+          <span className="absolute top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-[#1E5E4A] text-white shadow-sm ring-2 ring-[#1E5E4A]/30 flex items-center gap-1 z-20 pointer-events-none select-none">
+            New
           </span>
         )}
-        <span className="absolute top-3 right-3 text-2xl font-bold opacity-30 text-gold font-amiri select-none">
-          {arabicNum}
-        </span>
 
-        <div className="absolute bottom-3 right-3 opacity-25">
-          <svg className="w-5 h-5 text-gold" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 3a9 9 0 1 0 9 9 9.93 9.93 0 0 0-.18-1.78 7 7 0 0 1-7.04-7.04A9.78 9.78 0 0 0 12 3z"/>
-          </svg>
+        {/* Top Row: Surah Number (Left) & Arabic Numeral (Right) */}
+        <div className="flex items-center justify-between z-10 w-full">
+          <span className="text-[10px] sm:text-xs font-semibold text-[#c8993c] uppercase tracking-wider">
+            Surah {surah.number}
+          </span>
+          <span className="text-sm sm:text-base font-amiri font-bold text-[#c8993c]/80 select-none">
+            {arabicNum}
+          </span>
         </div>
 
-        <div>
-          <h3 className="font-amiri text-lg font-bold text-ink">
+        {/* Middle Content: Arabic Name, English Name, and Verses */}
+        <div className="flex flex-col items-center text-center my-1.5 sm:my-2.5 z-10">
+          <h3 className="text-xl sm:text-2xl font-amiri font-bold text-zinc-900 dark:text-zinc-100 leading-snug">
             {surah.name}
           </h3>
-          <p className="text-[10px] text-zinc-400 dark:text-zinc-500 font-bold block mt-0.5 uppercase tracking-wider">
+          <p className="text-[9.5px] sm:text-[11px] font-bold tracking-wider text-zinc-400 dark:text-zinc-500 uppercase mt-0.5">
             {surah.englishName}
           </p>
-          <p className="text-[9px] text-zinc-500 dark:text-zinc-400 mt-2 font-bold">
+          <span className="text-[9px] sm:text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">
             {surah.totalAyat} Verses
-          </p>
+          </span>
         </div>
 
-        <div className="flex items-center justify-between mt-4 z-10">
+        {/* Bottom Row: Centered RECITE Button or Notify Me */}
+        <div className="relative flex items-center justify-center mt-1 z-10 min-h-[32px]">
           {surah.isImplemented ? (
-            <>
-              <span className="px-2 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider border bg-emerald-pale/50 border-emerald/30 text-emerald dark:text-emerald-light">
-                Ready
-              </span>
-              <span className="text-[10px] font-bold text-gold hover:text-gold-light">Recite</span>
-            </>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                router.push(`/recite/${surah.id}`);
+              }}
+              className="text-[9.5px] sm:text-[10.5px] px-4 sm:px-5 py-1 sm:py-1.5 rounded-full tracking-wider uppercase bg-[#c8993c]/10 border border-[#c8993c]/40 text-[#c8993c] font-bold hover:bg-[#c8993c] hover:text-white flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
+            >
+              <span>Recite</span>
+            </button>
           ) : (
-            <>
+            <div className="flex items-center justify-between w-full">
               {hasNotified ? (
-                <span className="text-[9px] font-bold text-emerald flex items-center gap-1">
+                <span className="text-[9px] sm:text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                   ✓ Notified
                 </span>
               ) : (
                 <button
-                  onClick={() => handleNotifyMe(surah.id)}
-                  className="px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider bg-gold/10 text-gold hover:bg-gold hover:text-white transition-all cursor-pointer"
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNotifyMe(surah.id);
+                  }}
+                  className="px-2.5 py-0.5 sm:py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider bg-[#c8993c]/10 text-[#c8993c] hover:bg-[#c8993c] hover:text-white transition-all cursor-pointer active:scale-95"
                 >
                   Notify me
                 </button>
               )}
-              <span className="text-[8px] text-zinc-400 font-bold">
+              <span className="text-[8.5px] text-zinc-400 font-bold uppercase tracking-wider">
                 Coming Soon
               </span>
-            </>
+            </div>
           )}
         </div>
+
+        {/* Bottom-right Bookmark Button */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleToggleBookmark(surah.id);
+          }}
+          className={`absolute bottom-2 right-2 p-1.5 rounded-full transition-colors z-30 cursor-pointer ${
+            isBookmarked
+              ? "text-[#c8993c] bg-[#c8993c]/15"
+              : "text-zinc-300 dark:text-zinc-600 hover:text-[#c8993c] hover:bg-[#c8993c]/10"
+          }`}
+          aria-label={isBookmarked ? "Remove Bookmark" : "Bookmark Surah"}
+          title={isBookmarked ? "Bookmarked" : "Bookmark"}
+        >
+          <svg
+            className="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill={isBookmarked ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth={isBookmarked ? "0" : "2"}
+          >
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+        </button>
       </div>
     );
   };
@@ -355,9 +414,9 @@ export default function DashboardPage() {
               </h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {availableNow.map((surah) => (
-                  <Link href={`/recite/${surah.id}`} key={surah.id}>
+                  <div key={surah.id}>
                     {renderSurahCard(surah)}
-                  </Link>
+                  </div>
                 ))}
               </div>
             </div>
@@ -427,8 +486,8 @@ export default function DashboardPage() {
       </main>
       <BottomNav />
       <NewSurahModal
-        surah={newSurahModal}
-        isOpen={Boolean(newSurahModal)}
+        surahs={newSurahsList}
+        isOpen={newSurahsList.length > 0}
         onClose={handleCloseNewSurahModal}
       />
     </motion.div>

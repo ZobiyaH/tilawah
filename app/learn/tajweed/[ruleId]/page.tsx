@@ -8,7 +8,7 @@ import Header from "@/components/Layout/Header";
 import BottomNav from "@/components/Layout/BottomNav";
 import { QariAudioManager } from "@/lib/qariAudio";
 
-import { saveLearningProgress, getLearningProgress } from "@/lib/progress";
+import { saveLearningProgress, getLearningProgress, saveLastPosition } from "@/lib/progress";
 import { arabicSimilarity } from "@/lib/arabic/similarity";
 import { normalizeArabic } from "@/lib/arabic/normalize";
 import { transcribeAudio } from "@/lib/speech/transcribe";
@@ -287,8 +287,12 @@ export default function TajweedLessonPage() {
       router.push("/learn");
       return;
     }
-    // Track lesson start event
+    // Track lesson start event and persist last learning position immediately
     trackEvent("lesson_start", "learning", lesson.id);
+    saveLastPosition("tajweed", lesson.id, activeStep);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("tilawa_last_tajweed_rule", String(ruleId));
+    }
 
     const prog = getLearningProgress();
     const completed = prog.some((p) => p.track === "tajweed" && p.lesson_id === lesson.id && p.completed);
