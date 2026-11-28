@@ -330,43 +330,36 @@ export const useRecitationStore = create<RecitationState>((set, get) => {
           const tempResults: MatchResult[] = [];
 
           // Find start anchor: scan spoken words to find where the CURRENT expected word appears.
-          // Also scan up to 2 future expected words so mid-surah starts where Whisper
-          // captures a word or two before the current position.
+          // Strictly anchor on current wordIndex to prevent skipping the current word!
           let foundAnchor = false;
           for (let i = 0; i < spokenWords.length && !foundAnchor; i++) {
-            // Try matching spoken[i] against current expected (or next 1 expected word)
-            for (let ahead = 0; ahead <= 1 && tempExpectedIdx + ahead < allWords.length; ahead++) {
-              const checkIdx = tempExpectedIdx + ahead;
-              const check = checkWord(
-                spokenWords[i],
-                allWords[checkIdx].arabic,
+            const check = checkWord(
+              spokenWords[i],
+              allWords[tempExpectedIdx].arabic,
+              recitationLevel,
+              confidentReciterMode,
+            );
+            if (check.status === "correct" || check.status === "tajweed") {
+              s = i;
+              foundAnchor = true;
+              break;
+            }
+            // Check if 2 tokens combine to match this expected word (e.g. Whisper split "أعطي" + "ناك")
+            if (i + 1 < spokenWords.length) {
+              const combined = spokenWords[i] + spokenWords[i + 1];
+              const combCheck = checkWord(
+                combined,
+                allWords[tempExpectedIdx].arabic,
                 recitationLevel,
                 confidentReciterMode,
               );
-              if (check.status === "correct" || check.status === "tajweed") {
+              if (
+                combCheck.status === "correct" ||
+                combCheck.status === "tajweed"
+              ) {
                 s = i;
-                tempExpectedIdx = checkIdx; // may skip 1 expected word to sync
                 foundAnchor = true;
                 break;
-              }
-              // Check if 2 tokens combine to match this expected word
-              if (i + 1 < spokenWords.length) {
-                const combined = spokenWords[i] + spokenWords[i + 1];
-                const combCheck = checkWord(
-                  combined,
-                  allWords[checkIdx].arabic,
-                  recitationLevel,
-                  confidentReciterMode,
-                );
-                if (
-                  combCheck.status === "correct" ||
-                  combCheck.status === "tajweed"
-                ) {
-                  s = i;
-                  tempExpectedIdx = checkIdx;
-                  foundAnchor = true;
-                  break;
-                }
               }
             }
           }

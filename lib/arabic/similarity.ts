@@ -232,7 +232,12 @@ export function checkWord(
         if (cleanSpoken === cleanTarget) {
           similarity = 1.0;
           break;
-        } else if (cleanSpoken.length >= 3 && cleanTarget.length >= 3 && (cleanSpoken.startsWith(cleanTarget) || cleanTarget.startsWith(cleanSpoken))) {
+        } else if (
+          cleanSpoken.length >= 4 &&
+          cleanTarget.length >= 4 &&
+          Math.min(cleanSpoken.length, cleanTarget.length) / Math.max(cleanSpoken.length, cleanTarget.length) >= 0.75 &&
+          (cleanSpoken.startsWith(cleanTarget) || cleanTarget.startsWith(cleanSpoken))
+        ) {
           similarity = 0.85;
           break;
         }
