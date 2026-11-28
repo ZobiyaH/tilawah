@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/Layout/Header";
 import BottomNav from "@/components/Layout/BottomNav";
+import SupportModal from "@/components/UI/SupportModal";
 import { EmailCapture } from "@/components/email/EmailCapture";
 import { getLearningProgress, LearningProgressRecord, checkNextDayReturn } from "@/lib/progress";
 
@@ -11,6 +12,7 @@ export default function LearnPage() {
   const [progress, setProgress] = useState<LearningProgressRecord[]>([]);
   const [surahCount, setSurahCount] = useState(0);
   const [knowsBasics, setKnowsBasics] = useState(false);
+  const [supportModalOpen, setSupportModalOpen] = useState(false);
 
   useEffect(() => {
     setProgress(getLearningProgress());
@@ -185,108 +187,126 @@ export default function LearnPage() {
     <div className="min-h-screen flex flex-col pb-28 md:pb-16 relative bg-[#faf6ee] dark:bg-zinc-950 text-[#1a1208] dark:text-zinc-100 transition-colors duration-200">
       <Header />
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-12 flex flex-col gap-10 relative z-10">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 pt-3 pb-8 sm:py-6 flex flex-col gap-3 sm:gap-4 relative z-10">
         
-        {/* Hub Header */}
-        <div className="text-center flex flex-col items-center gap-3 max-w-2xl mx-auto">
-          <Link
-            href="/"
-            className="text-[#6b7280] hover:text-[#1e5e4a] text-xs font-bold uppercase tracking-wider bg-white px-3.5 py-1.5 rounded-lg border border-zinc-200 shadow-2xs transition-colors self-center mb-1"
+        {/* Top Mini Support Action: Keep Learning Free */}
+        <div className="flex items-center justify-between bg-gradient-to-r from-[#174e3d]/10 via-[#c8993c]/15 to-[#174e3d]/10 border border-[#c8993c]/30 rounded-xl sm:rounded-2xl px-3 py-2 sm:px-5 sm:py-2.5 shadow-xs">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <span className="text-sm sm:text-base">🤍</span>
+            <div className="flex flex-col">
+              <span className="text-[11px] sm:text-xs font-bold text-[#1e5e4a] dark:text-[#f7e3a3]">
+                Help Keep Quran Education Free for Everyone
+              </span>
+              <span className="text-[9px] sm:text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                Support the independent developer and cover AI server &amp; hosting costs.
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSupportModalOpen(true)}
+            className="px-3 py-1 sm:px-4 sm:py-1.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#1e5e4a] to-[#256c56] hover:from-[#174e3d] hover:to-[#1e5e4a] text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider transition-all shadow-xs flex-shrink-0 cursor-pointer active:scale-95"
           >
-            Back to Main Page
-          </Link>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#1a1208] tracking-tight font-amiri">
+            Support ➔
+          </button>
+        </div>
+
+        {/* Compact Hub Header */}
+        <div className="text-center flex flex-col items-center gap-0.5 sm:gap-1 max-w-2xl mx-auto">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#1a1208] dark:text-zinc-100 tracking-tight font-amiri leading-tight">
             Your Learning Journey
           </h2>
-          <p className="text-sm text-[#6b7280] font-bold uppercase tracking-wider">
+          <p className="text-[10px] sm:text-xs text-[#6b7280] dark:text-zinc-400 font-bold uppercase tracking-wider">
             {knowsBasics
               ? "All 5 stages unlocked for your practice"
               : "Master Tajweed step-by-step from alphabet to full Surahs"}
           </p>
         </div>
 
-        {/* Dynamic Learning Mode Summary */}
-        <div className="card border-l-4 border-l-[#c8993c] bg-white p-5 shadow-sm text-sm font-medium text-[#1a1208]/80 leading-relaxed max-w-3xl mx-auto w-full rounded-2xl">
-          <div className="flex items-center justify-between gap-4 mb-1">
-            <strong className="text-[11px] text-[#c8993c] uppercase tracking-widest font-bold">
-              Learning Status
+        {/* Compact Dynamic Learning Mode Summary */}
+        <div className="card border-l-4 border-l-[#c8993c] bg-white dark:bg-zinc-900 px-3.5 py-2 sm:p-3 shadow-xs text-xs font-medium text-[#1a1208]/80 dark:text-zinc-300 max-w-4xl mx-auto w-full rounded-xl sm:rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <strong className="text-[9.5px] text-[#c8993c] uppercase tracking-widest font-bold">
+              Status:
             </strong>
-            <span className="text-xs font-bold text-[#1e5e4a] bg-[#1e5e4a]/10 px-2.5 py-0.5 rounded-full">
-              {knowsBasics ? "All Stages Unlocked" : "Sequential Progression"}
+            <span className="text-[10px] font-bold text-[#1e5e4a] dark:text-emerald-400 bg-[#1e5e4a]/10 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">
+              {knowsBasics ? "All Unlocked" : "Sequential"}
             </span>
           </div>
-          <p className="text-sm text-[#6b7280] font-medium">{getWeeklySummary()}</p>
+          <p className="text-[10.5px] sm:text-xs text-[#6b7280] dark:text-zinc-400 font-medium truncate sm:whitespace-normal">
+            {getWeeklySummary()}
+          </p>
         </div>
 
-        {/* 5-Stage Grid Layout - Full Width Visibility */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5 mt-2">
+        {/* 6-Stage Grid Layout - Immediate Above-The-Fold Visibility */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5 mt-0.5">
           {STAGES.map((stage) => {
             const isSelectable = !stage.isLocked;
 
             return (
               <div
                 key={stage.id}
-                className={`card p-5 bg-white dark:bg-zinc-900 border rounded-2xl flex flex-col items-center md:items-stretch justify-between text-center md:text-left h-full gap-4 transition-all duration-200 overflow-hidden ${
+                className={`card p-2.5 sm:p-3 bg-white dark:bg-zinc-900 border rounded-xl sm:rounded-2xl flex flex-col items-center justify-between text-center h-full gap-1.5 sm:gap-2 transition-all duration-200 overflow-hidden ${
                   stage.isActive
-                    ? "border-[#c8993c] shadow-lg ring-2 ring-[#c8993c]/20"
+                    ? "border-[#c8993c] shadow-md ring-2 ring-[#c8993c]/20"
                     : stage.isCompleted
                     ? "border-[#1e5e4a]/40 bg-white dark:bg-zinc-900"
                     : stage.isLocked
-                    ? "border-zinc-200 opacity-60 bg-zinc-50/50 dark:bg-zinc-900/50 dark:border-zinc-800"
-                    : "border-zinc-200 dark:border-zinc-800 hover:border-[#c8993c]/50 hover:shadow-md"
+                    ? "border-zinc-200 opacity-55 bg-zinc-50/50 dark:bg-zinc-900/50 dark:border-zinc-800"
+                    : "border-zinc-200 dark:border-zinc-800 hover:border-[#c8993c]/50 hover:shadow-sm"
                 }`}
               >
-                {/* Top Section */}
-                <div className="flex flex-col items-center md:items-stretch gap-3 w-full">
-                  <div className="flex flex-col md:flex-row items-center justify-between gap-2 min-h-[44px]">
-                    <span className="w-9 h-9 rounded-full bg-[#1e5e4a] text-white flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0">
-                      {stage.isCompleted ? "✓" : stage.id}
-                    </span>
-                    <div className="h-10 flex items-center justify-end font-amiri text-2xl md:text-3xl font-bold text-[#c8993c]">
-                      {stage.badge}
-                    </div>
-                  </div>
-
-                  <div className="text-center md:text-left">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 block">
-                      Stage {stage.id}
-                    </span>
-                    <h3 className="text-base font-bold text-[#1a1208] dark:text-zinc-100 leading-snug mt-0.5 text-center md:text-left">
-                      {stage.subtitle}
-                    </h3>
-                  </div>
-
-                  <p className="text-xs text-[#6b7280] dark:text-zinc-400 leading-relaxed text-center md:text-left">
-                    {stage.desc}
-                  </p>
-                </div>
-
-                {/* Bottom Section */}
-                <div className="flex flex-col items-center md:items-stretch gap-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 mt-auto w-full text-center md:text-left">
-                  <span className="text-[11px] font-bold text-[#1e5e4a] dark:text-emerald-400 text-center md:text-left">
-                    {stage.progressText}
+                {/* Badge + Number Row */}
+                <div className="flex items-center justify-between w-full">
+                  <span className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm flex-shrink-0 ${
+                    stage.isCompleted
+                      ? "bg-[#1e5e4a] text-white"
+                      : stage.isActive
+                      ? "bg-[#c8993c] text-white"
+                      : "bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300"
+                  }`}>
+                    {stage.isCompleted ? "✓" : stage.id}
                   </span>
-
-                  {isSelectable ? (
-                    <Link
-                      href={stage.url}
-                      className={`h-11 w-full flex items-center justify-center font-bold text-[11px] uppercase tracking-wider rounded-xl transition-all shadow-2xs ${
-                        stage.isActive
-                          ? "bg-[#c8993c] text-white hover:bg-gold-light border border-[#c8993c]"
-                          : "bg-[#1e5e4a] text-white hover:bg-[#154536] border border-[#1e5e4a]"
-                      }`}
-                    >
-                      {stage.isActive ? "Start Here" : `Start Stage ${stage.id}`}
-                    </Link>
-                  ) : (
-                    <button
-                      disabled
-                      className="h-11 w-full flex items-center justify-center font-bold text-[11px] uppercase tracking-wider rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed border border-zinc-200 dark:border-zinc-700"
-                    >
-                      Locked
-                    </button>
-                  )}
+                  <div className="font-amiri text-lg sm:text-2xl font-bold text-[#c8993c] leading-none">
+                    {stage.badge}
+                  </div>
                 </div>
+
+                {/* Stage Label + Title */}
+                <div className="w-full text-center">
+                  <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider text-zinc-400 block leading-none mb-0.5">
+                    Stage {stage.id}
+                  </span>
+                  <h3 className="text-[11px] sm:text-xs font-bold text-[#1a1208] dark:text-zinc-100 leading-tight">
+                    {stage.subtitle}
+                  </h3>
+                </div>
+
+                {/* Progress Text */}
+                <span className="text-[9px] sm:text-[10px] font-semibold text-[#1e5e4a] dark:text-emerald-400 leading-tight px-0.5 text-center">
+                  {stage.progressText}
+                </span>
+
+                {/* CTA Button */}
+                {isSelectable ? (
+                  <Link
+                    href={stage.url}
+                    className={`w-full flex items-center justify-center font-bold text-[9px] sm:text-[10px] uppercase tracking-wider rounded-lg py-1.5 sm:py-2 transition-all ${
+                      stage.isActive
+                        ? "bg-[#c8993c] text-white hover:bg-[#b8882e] border border-[#c8993c]"
+                        : "bg-[#1e5e4a] text-white hover:bg-[#154536] border border-[#1e5e4a]"
+                    }`}
+                  >
+                    {stage.isActive ? "▶ Start" : "Open"}
+                  </Link>
+                ) : (
+                  <button
+                    disabled
+                    className="w-full flex items-center justify-center font-bold text-[9px] sm:text-[10px] uppercase tracking-wider rounded-lg py-1.5 sm:py-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed border border-zinc-200 dark:border-zinc-700"
+                  >
+                    🔒 Locked
+                  </button>
+                )}
               </div>
             );
           })}
@@ -307,6 +327,10 @@ export default function LearnPage() {
       </main>
 
       <BottomNav />
+      <SupportModal
+        isOpen={supportModalOpen}
+        onClose={() => setSupportModalOpen(false)}
+      />
     </div>
   );
 }

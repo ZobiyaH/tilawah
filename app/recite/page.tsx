@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import SettingsDrawer from "../../components/UI/SettingsDrawer";
 import BottomNav from "../../components/Layout/BottomNav";
 import NewSurahModal from "../../components/UI/NewSurahModal";
+import SupportModal from "../../components/UI/SupportModal";
 
 import { checkNextDayReturn } from "../../lib/progress";
 
@@ -21,6 +22,7 @@ export default function DashboardPage() {
   const [showRoadmap, setShowRoadmap] = useState(false);
   const [newSurahsList, setNewSurahsList] = useState<SurahMetadata[]>([]);
   const [bookmarkedSurahs, setBookmarkedSurahs] = useState<Record<string, boolean>>({});
+  const [supportModalOpen, setSupportModalOpen] = useState(false);
 
   const isSurahNew = (surah: SurahMetadata): boolean => {
     if (surah.id === "98" || surah.id === "108" || surah.id === "110") return true; // Explicitly active for newly added Surahs
@@ -304,6 +306,28 @@ export default function DashboardPage() {
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 mt-8 flex flex-col gap-8 relative z-10">
         
+        {/* Top Mini Support Action: Keep Tilawah Free */}
+        <div className="flex items-center justify-between bg-gradient-to-r from-[#174e3d]/10 via-[#c8993c]/15 to-[#174e3d]/10 border border-[#c8993c]/30 rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="text-base sm:text-lg">🤍</span>
+            <div className="flex flex-col">
+              <span className="text-xs sm:text-sm font-bold text-[#1e5e4a] dark:text-[#f7e3a3]">
+                Help Keep Tilawah 100% Free &amp; Ad-Free
+              </span>
+              <span className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">
+                Support the independent developer and cover AI server &amp; hosting costs.
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSupportModalOpen(true)}
+            className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#1e5e4a] to-[#256c56] hover:from-[#174e3d] hover:to-[#1e5e4a] text-white font-bold text-[10.5px] sm:text-xs uppercase tracking-wider transition-all shadow-xs flex-shrink-0 cursor-pointer active:scale-95"
+          >
+            Support ➔
+          </button>
+        </div>
+
         {/* Progress Stats Section */}
         {hasSessions ? (
           <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -402,7 +426,7 @@ export default function DashboardPage() {
             {/* Progress indicator */}
             <div className="flex items-center gap-3 bg-[#faf6ee] border border-gold/20 px-4 py-1.5 rounded-full text-[11px] font-bold text-zinc-700">
               <span className="flex h-2 w-2 rounded-full bg-emerald"></span>
-              <span>{availableNow.length} of 114 Surahs available — we&apos;re adding more every week</span>
+              <span>{availableNow.length} of 114 Surahs available — we&apos;re adding more every week In Shaa Allah</span>
             </div>
           </div>
 
@@ -421,6 +445,35 @@ export default function DashboardPage() {
               </div>
             </div>
           )}
+
+          {/* Dignified Support Tilawah Banner: Placed right after Available Surahs */}
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#174e3d] via-[#1e5e4a] to-[#12392b] text-white p-6 sm:p-7 border-2 border-[#c8993c]/40 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6 my-2">
+            <div className="flex flex-col gap-2 max-w-xl text-center md:text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c8993c]/20 border border-[#e8c96a]/40 text-[#f7e3a3] text-[10px] font-black uppercase tracking-wider w-fit mx-auto md:mx-0">
+                <span>🎁 هدية ودعم للمطور · Gift &amp; Developer Support</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl md:text-3xl font-amiri font-bold text-[#faf6ee]">
+                Support Tilawah &amp; Independent Development
+              </h3>
+              <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed font-medium">
+                Tilawah is an independent, community-driven project built to help Muslims practice and learn Quran recitation. Your gifts help cover AI speech verification servers, audio CDN bandwidth, and sustain ongoing development.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center gap-2 flex-shrink-0 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setSupportModalOpen(true)}
+                className="w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-r from-[#c8993c] to-[#e8c96a] hover:from-[#b0842f] hover:to-[#d4b355] text-[#1a1208] font-black text-xs uppercase tracking-wider shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+              >
+                <span>Support Tilawah</span>
+                <span>➔</span>
+              </button>
+              <span className="text-[10px] text-emerald-200/80 font-medium">
+                🇮🇳 UPI, Cards &amp; 🌍 Global USD accepted
+              </span>
+            </div>
+          </section>
 
           {/* Section 2: Coming This Month */}
           {comingThisMonth.length > 0 && (
@@ -489,6 +542,10 @@ export default function DashboardPage() {
         surahs={newSurahsList}
         isOpen={newSurahsList.length > 0}
         onClose={handleCloseNewSurahModal}
+      />
+      <SupportModal
+        isOpen={supportModalOpen}
+        onClose={() => setSupportModalOpen(false)}
       />
     </motion.div>
   );

@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Logo from "../UI/Logo";
 import UserGuideModal from "../UI/UserGuideModal";
 import SettingsDrawer from "../UI/SettingsDrawer";
+import SupportModal from "../UI/SupportModal";
 import { getStreak, getLearningProgress } from "@/lib/progress";
 import { subscribeEmail } from "@/lib/email/subscribe";
 import { useAuth } from "@/components/providers/AuthSyncProvider";
@@ -58,6 +59,7 @@ export default function Header({ onOpenSettings }: HeaderProps = {}) {
   const [userEmail, setUserEmail] = useState("");
   const [userStreak, setUserStreak] = useState(0);
   const [completedCount, setCompletedCount] = useState(0);
+  const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [internalSettingsOpen, setInternalSettingsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -335,6 +337,21 @@ export default function Header({ onOpenSettings }: HeaderProps = {}) {
             </Link>
           </nav>
 
+          {/* Compact Support Tilawah Button in Navbar */}
+          <button
+            type="button"
+            onClick={() => setSupportModalOpen(true)}
+            className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#174e3d] via-[#1e5e4a] to-[#256c56] border border-[#c8993c]/50 hover:border-[#e8c96a] text-white transition-all cursor-pointer select-none active:scale-95 shadow-sm hover:shadow flex-shrink-0"
+            title="Support Tilawah & Developer"
+          >
+            <span className="w-5 h-5 rounded-full bg-emerald-500/30 flex items-center justify-center text-xs">
+              🤍
+            </span>
+            <span className="text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-emerald-100 hidden xs:inline">
+              Support
+            </span>
+          </button>
+
           <button
             onClick={() => {
               if (authUser || user) {
@@ -570,6 +587,11 @@ export default function Header({ onOpenSettings }: HeaderProps = {}) {
           </div>,
           document.body,
         )}
+
+      <SupportModal
+        isOpen={supportModalOpen}
+        onClose={() => setSupportModalOpen(false)}
+      />
     </header>
   );
 }

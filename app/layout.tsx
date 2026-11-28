@@ -44,10 +44,10 @@ export const metadata: Metadata = {
     title: "Tilawah",
   },
 
-  title: "Tilawah - Free Quran Recitation Checker & Tajweed Teacher",
+  title: "Tilawah - Quran Recitation Checker & Tajweed Teacher",
 
   description:
-    "Learn to recite the Quran correctly with real-time Tajweed correction. Listen to verified Qari pronunciation, fix mistakes instantly, and learn from absolute basics - completely free.",
+    "Learn to recite the Quran correctly with real-time Tajweed correction. Listen to verified Qari pronunciation, fix mistakes instantly, and learn from absolute basics.",
 
   keywords: [
     "quran recitation checker",
@@ -78,16 +78,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Tilawah - Real-Time Quran Recitation Checker",
     description:
-      "Recite the Quran. Get corrected instantly. Learn Tajweed from scratch. Free forever.",
+      "Recite the Quran. Get corrected instantly. Learn Tajweed from scratch.",
     type: "website",
     locale: "en_US",
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Tilawah - Free Quran Recitation Checker",
+    title: "Tilawah -Quran Recitation Checker",
     description:
-      "Real-time Tajweed correction. Verified Qari audio. Learn from basics. Free.",
+      "Real-time Tajweed correction. Verified Qari audio. Learn from basics.",
   },
 
   icons: {
@@ -150,7 +150,7 @@ export default function RootLayout({
               name: "Tilawah",
               url: "https://www.tilawah.site/",
               description:
-                "Free Quran recitation checker with real-time Tajweed correction",
+                "Quran recitation checker with real-time Tajweed correction",
               applicationCategory: "EducationApplication",
               operatingSystem: "Web Browser",
               offers: {
