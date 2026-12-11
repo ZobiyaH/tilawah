@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    "Tilawah is a free online AI Quran recitation & Tajweed checker—no download required. Recite the Quran aloud in your browser, get instant word-by-word correction, listen to verified Qari audio, and learn Arabic from scratch.",
+    "Tilawah is a free online AI Quran recitation & Tajweed checker—no download required. Recite aloud, get instant word correction, and learn from scratch.",
 
   keywords: [
     "tilawah",
