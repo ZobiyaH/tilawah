@@ -183,22 +183,73 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "WebApplication",
-              name: "Tilawah",
-              url: "https://www.tilawah.site/",
-              description:
-                "Quran recitation checker with real-time Tajweed correction",
-              applicationCategory: "EducationApplication",
-              operatingSystem: "Web Browser",
-              offers: {
-                "@type": "Offer",
-                price: "0",
-                priceCurrency: "USD",
-              },
-              audience: {
-                "@type": "Audience",
-                audienceType: "Muslims learning Quran recitation",
-              },
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": "https://tilawah.site/#website",
+                  url: "https://tilawah.site",
+                  name: "Tilawah",
+                  alternateName: ["Tilawah Quran", "Tilawah App", "Tilawa"],
+                  description:
+                    "Free online AI Quran recitation checker and Tajweed teacher—no download required.",
+                  inLanguage: ["en", "ar"],
+                },
+                {
+                  "@type": "Organization",
+                  "@id": "https://tilawah.site/#organization",
+                  name: "Tilawah",
+                  url: "https://tilawah.site",
+                  logo: "https://tilawah.site/icon.png",
+                  email: "tilawah@tilawah.site",
+                },
+                {
+                  "@type": "WebApplication",
+                  name: "Tilawah",
+                  url: "https://tilawah.site",
+                  description:
+                    "Free online AI Quran recitation checker with real-time Tajweed correction and verified Qari audio.",
+                  applicationCategory: "EducationApplication",
+                  operatingSystem: "Web Browser",
+                  offers: {
+                    "@type": "Offer",
+                    price: "0",
+                    priceCurrency: "USD",
+                  },
+                  audience: {
+                    "@type": "Audience",
+                    audienceType: "Muslims learning Quran recitation",
+                  },
+                },
+                {
+                  "@type": "FAQPage",
+                  mainEntity: [
+                    {
+                      "@type": "Question",
+                      name: "What is Tilawah?",
+                      acceptedAnswer: {
+                        "@type": "Answer",
+                        text: "Tilawah (tilawah.site) is a free online AI-guided Quran recitation checker and Tajweed teacher that works directly in your browser without any download.",
+                      },
+                    },
+                    {
+                      "@type": "Question",
+                      name: "Can I check my Quran recitation and Tajweed online without downloading an app?",
+                      acceptedAnswer: {
+                        "@type": "Answer",
+                        text: "Yes. Open tilawah.site in any mobile or desktop browser, tap the microphone, and recite aloud to receive instant word-by-word accuracy feedback and verified Qari audio.",
+                      },
+                    },
+                    {
+                      "@type": "Question",
+                      name: "Is Tilawah free for beginners learning Quran from scratch?",
+                      acceptedAnswer: {
+                        "@type": "Answer",
+                        text: "Yes, Tilawah is 100% free and includes a 6-stage learning roadmap covering Arabic letters, Harakat, letter joining, essential Tajweed rules, common Quranic words, and short Surahs.",
+                      },
+                    },
+                  ],
+                },
+              ],
             }),
           }}
         />
