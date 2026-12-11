@@ -205,7 +205,7 @@ export default function RootLayout({
       </head>
 
       <body
-        className={`${amiriQuran.variable} ${lato.variable} font-lato antialiased text-ink bg-parchment transition-colors duration-200`}
+        className={`${amiriQuran.variable} ${lato.variable} font-lato antialiased text-ink bg-parchment transition-colors duration-200 overflow-x-hidden`}
       >
         <ThemeProvider
           attribute="class"
@@ -217,7 +217,7 @@ export default function RootLayout({
             <ToastProvider>
               <AnalyticsTracker />
 
-              <div className="flex flex-col min-h-screen w-full">
+              <div className="flex flex-col min-h-screen w-full overflow-x-hidden">
                 <div className="flex-grow w-full">{children}</div>
 
                 <Footer />
