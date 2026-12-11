@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/learn/tajweed',
     '/recite',
     '/progress',
+    '/privacy',
+    '/terms',
   ];
 
   return routes.map((route) => ({

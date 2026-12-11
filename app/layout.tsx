@@ -36,6 +36,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tilawah.site"),
   manifest: "/manifest.json",
 
   appleWebApp: {
@@ -44,13 +45,26 @@ export const metadata: Metadata = {
     title: "Tilawah",
   },
 
-  title: "Tilawah - Quran Recitation Checker & Tajweed Teacher",
+  title: {
+    default: "Tilawah — AI Quran Recitation Checker & Tajweed Teacher",
+    template: "%s | Tilawah",
+  },
 
   description:
-    "Learn to recite the Quran correctly with real-time Tajweed correction. Listen to verified Qari pronunciation, fix mistakes instantly, and learn from absolute basics.",
+    "Tilawah is a free online AI Quran recitation & Tajweed checker—no download required. Recite the Quran aloud in your browser, get instant word-by-word correction, listen to verified Qari audio, and learn Arabic from scratch.",
 
   keywords: [
+    "tilawah",
+    "tilawa",
+    "tilawah quran",
+    "tilawa coran",
+    "tilawah app",
+    "tilawah.site",
+    "tajweed checker online",
     "quran recitation checker",
+    "quran recitation checker without download",
+    "online quran recitation checker",
+    "quran voice checker",
     "tajweed learning app",
     "learn quran online free",
     "quran pronunciation corrector",
@@ -67,27 +81,50 @@ export const metadata: Metadata = {
     "quran learning website",
   ],
 
-  authors: [{ name: "Tilawah" }],
+  authors: [{ name: "Tilawah", url: "https://tilawah.site" }],
+  creator: "Tilawah",
+  publisher: "Tilawah",
 
-  robots: "index, follow",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 
   alternates: {
-    canonical: "https://tilawah.vercel.app",
+    canonical: "https://tilawah.site",
   },
 
   openGraph: {
-    title: "Tilawah - Real-Time Quran Recitation Checker",
+    title: "Tilawah — AI Quran Recitation Checker & Tajweed Teacher",
     description:
-      "Recite the Quran. Get corrected instantly. Learn Tajweed from scratch.",
+      "Recite the Quran. Get corrected instantly. Learn Tajweed from scratch with verified Qari audio.",
+    url: "https://tilawah.site",
+    siteName: "Tilawah",
     type: "website",
     locale: "en_US",
+    images: [
+      {
+        url: "/icon.png",
+        width: 512,
+        height: 512,
+        alt: "Tilawah — Quran Recitation Checker & Tajweed Teacher",
+      },
+    ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Tilawah -Quran Recitation Checker",
+    title: "Tilawah — AI Quran Recitation Checker & Tajweed Teacher",
     description:
       "Real-time Tajweed correction. Verified Qari audio. Learn from basics.",
+    images: ["/icon.png"],
   },
 
   icons: {
