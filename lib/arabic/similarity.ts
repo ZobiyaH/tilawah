@@ -113,6 +113,11 @@ export function arabicSimilarity(spoken: string, reference: string): number {
   if (!ns || !nr) return 0;
   if (ns === nr) return 1.0;
 
+  // Prevent partial/truncated words (e.g. saying "mush" for "wal-mushrikin") from matching
+  if (nr.length >= 5 && ns.length / nr.length < 0.55) {
+    return 0.35;
+  }
+
   // Short words (length <= 2, e.g. من, ما, لم, في, هو):
   // Must match strictly to prevent false positives between completely different short words.
   // Exception: if one side is 3 chars and within 1 edit of the other, still allow it.

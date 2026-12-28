@@ -18,7 +18,8 @@ let globalVadAnalyser: AnalyserNode | null = null;
 let isRecognitionRunning = false;
 let pauseTimeout: NodeJS.Timeout | null = null;
 let lastAudioEndedAt = 0;
-const AUDIO_COOLDOWN_MS = 700;
+const AUDIO_COOLDOWN_MS = 1200;
+let activeRecognitionInstance: any = null;
 
 export function isAudioInCooldown(): boolean {
   return Date.now() - lastAudioEndedAt < AUDIO_COOLDOWN_MS;
@@ -46,6 +47,14 @@ export function pauseASRForAudio(durationMs?: number) {
     pauseTimeout = null;
   }
   useRecitationStore.getState().setAudioPlaying(true);
+  // Immediately abort Web Speech API so it does not buffer Qari audio
+  if (activeRecognitionInstance) {
+    try {
+      activeRecognitionInstance.abort();
+    } catch {
+      // ignore
+    }
+  }
   if (durationMs && durationMs > 0) {
     pauseTimeout = setTimeout(() => {
       lastAudioEndedAt = Date.now();
@@ -146,6 +155,7 @@ export function useContinuousASR(isListening: boolean) {
 
       try {
         const rec = new SpeechRecognitionClass();
+        activeRecognitionInstance = rec;
         rec.lang = "ar-SA";
         rec.continuous = true;
         rec.interimResults = true;
