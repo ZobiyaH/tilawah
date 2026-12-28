@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { SURAH_TAJWEED_GUIDES } from '@/lib/seo/surahGuides';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://tilawah.site';
@@ -14,6 +15,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/learn/short-surahs',
     '/learn/tajweed',
     '/recite',
+    '/guides',
+    '/learn-surah-al-fatiha-with-tajweed',
+    '/practice-surah-al-mulk-recitation',
+    ...SURAH_TAJWEED_GUIDES.map((g) => `/common-tajweed-mistakes/${g.slug}`),
     '/progress',
     '/privacy',
     '/terms',

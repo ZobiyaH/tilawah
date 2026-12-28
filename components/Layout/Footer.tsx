@@ -91,6 +91,7 @@ export default function Footer() {
             <Link href="/learn/arabic-letters" className="hover:text-[#c8993c] transition-colors">Arabic Alphabet</Link>
             <Link href="/learn/tajweed" className="hover:text-[#c8993c] transition-colors">Tajweed Rules</Link>
             <Link href="/recite" className="hover:text-[#c8993c] transition-colors">Recitation Checker</Link>
+            <Link href="/guides" className="hover:text-[#c8993c] transition-colors">Tajweed Guides &amp; Blog</Link>
           </div>
         </div>
 

@@ -17,6 +17,12 @@ let globalAudioContext: AudioContext | null = null;
 let globalVadAnalyser: AnalyserNode | null = null;
 let isRecognitionRunning = false;
 let pauseTimeout: NodeJS.Timeout | null = null;
+let lastAudioEndedAt = 0;
+const AUDIO_COOLDOWN_MS = 700;
+
+export function isAudioInCooldown(): boolean {
+  return Date.now() - lastAudioEndedAt < AUDIO_COOLDOWN_MS;
+}
 
 export function getRecognitionRunning() {
   return isRecognitionRunning;
@@ -42,6 +48,7 @@ export function pauseASRForAudio(durationMs?: number) {
   useRecitationStore.getState().setAudioPlaying(true);
   if (durationMs && durationMs > 0) {
     pauseTimeout = setTimeout(() => {
+      lastAudioEndedAt = Date.now();
       useRecitationStore.getState().setAudioPlaying(false);
     }, durationMs + 400);
   }
@@ -52,6 +59,7 @@ export function resumeASRFromAudio() {
     clearTimeout(pauseTimeout);
     pauseTimeout = null;
   }
+  lastAudioEndedAt = Date.now();
   useRecitationStore.getState().setAudioPlaying(false);
 }
 
@@ -146,6 +154,7 @@ export function useContinuousASR(isListening: boolean) {
         rec.onresult = (event: any) => {
           if (
             useRecitationStore.getState().isAudioPlaying ||
+            isAudioInCooldown() ||
             !activeRef.current
           )
             return;
@@ -357,7 +366,7 @@ export function useContinuousASR(isListening: boolean) {
           }
 
           const isPlaying = useRecitationStore.getState().isAudioPlaying;
-          if (!isPlaying && activeRef.current) {
+          if (!isPlaying && !isAudioInCooldown() && activeRef.current) {
             try {
               // Use a neutral Arabic Quranic prompt so Whisper does NOT hallucinate the expected ayah
               const promptText =

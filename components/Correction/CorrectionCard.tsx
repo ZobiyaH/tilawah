@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRecitationStore } from "../../lib/store/recitationStore";
 import { speakArabicWord } from "../../lib/speech/tts";
 
@@ -34,6 +34,19 @@ export default function CorrectionCard() {
     await speakArabicWord(fullAyahText, currentWordToken, true);
     setPlayingAyah(false);
   };
+
+  // Immediately play the correct word audio when a word is recited wrong
+  useEffect(() => {
+    if (!correctWord || !currentWordToken) return;
+    let cancelled = false;
+    setPlayingWord(true);
+    speakArabicWord(correctWord, currentWordToken, false).finally(() => {
+      if (!cancelled) setPlayingWord(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [correctWord, wordIndex]);
 
   if (retryCount === 3) {
     return (

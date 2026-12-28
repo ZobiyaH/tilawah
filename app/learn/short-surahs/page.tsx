@@ -414,7 +414,19 @@ export default function ShortSurahsPage() {
                       : "border-gold/20 hover:border-gold/60 bg-white/50 text-[#6b7280]"
                   }`}
                 >
-                  {s.name} {s.isAvailable ? "✨" : "🔒"}
+                  <span className="inline-flex items-center gap-1.5">
+                    {s.name}
+                    {s.isAvailable ? (
+                      <svg className="w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7.4-6.3-4.6-6.3 4.6 2.3-7.4-6-4.6h7.6z" />
+                      </svg>
+                    ) : (
+                      <svg className="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
+                    )}
+                  </span>
                 </button>
               ))}
             </div>
