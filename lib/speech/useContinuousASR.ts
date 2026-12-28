@@ -112,6 +112,8 @@ export function useContinuousASR(isListening: boolean) {
     let silenceStartTime: number | null = null;
     let utteranceStartTime: number = Date.now();
     let speechDetectedInUtterance = false;
+    let audioPlayedDuringChunk = false;
+    let chunkStartWordIndex = useRecitationStore.getState().wordIndex;
     let currentChunks: Blob[] = [];
     let isProcessingUtterance = false;
     let mimeType = "audio/webm;codecs=opus";
@@ -185,7 +187,7 @@ export function useContinuousASR(isListening: boolean) {
               processSpeechRef.current(finalAlternatives);
               const afterIdx = useRecitationStore.getState().wordIndex;
               if (afterIdx > beforeIdx) {
-                lastAdvancedWordIndex = afterIdx; // track the new index (not afterIdx-1)
+                lastAdvancedWordIndex = afterIdx - 1;
               }
             }
           }
@@ -271,6 +273,8 @@ export function useContinuousASR(isListening: boolean) {
           utteranceStartTime = Date.now();
           silenceStartTime = null;
           speechDetectedInUtterance = false;
+          audioPlayedDuringChunk = useRecitationStore.getState().isAudioPlaying;
+          chunkStartWordIndex = useRecitationStore.getState().wordIndex;
 
           let rec: MediaRecorder;
           try {
@@ -325,6 +329,10 @@ export function useContinuousASR(isListening: boolean) {
             }
           });
 
+          const hadSpeech = speechDetectedInUtterance;
+          const hadAudioPlaying = audioPlayedDuringChunk;
+          const recordedForWordIndex = chunkStartWordIndex;
+
           // Start the next recording cycle immediately so there is no gap in audio capture,
           // but only if still actively listening.
           if (activeRef.current) {
@@ -333,8 +341,8 @@ export function useContinuousASR(isListening: boolean) {
 
           const audioBlob = await finalizeBlobPromise;
 
-          // Always transmit if audio blob has sound content (>= 1000 bytes)
-          if (!audioBlob || audioBlob.size < 1000) {
+          // Skip if no speech was detected, TTS/Qari audio played during this chunk, or blob is too small
+          if (!hadSpeech || hadAudioPlaying || !audioBlob || audioBlob.size < 1000) {
             isProcessingUtterance = false;
             // Reset listening indicator on mobile after a skipped (silent) chunk
             if (!SpeechRecognitionClass) {
@@ -351,14 +359,8 @@ export function useContinuousASR(isListening: boolean) {
           const isPlaying = useRecitationStore.getState().isAudioPlaying;
           if (!isPlaying && activeRef.current) {
             try {
-              const { wordIndex: currentWordIndex, allWords: wordsList } = useRecitationStore.getState();
-
-              // Use the current ayah text as the Whisper prompt so it transcribes the full phrase accurately
-              const currentAyahWords = wordsList
-                .filter((w) => w.ayahData === wordsList[currentWordIndex]?.ayahData)
-                .map((w) => w.arabic)
-                .join(" ");
-              const promptText = currentAyahWords ||
+              // Use a neutral Arabic Quranic prompt so Whisper does NOT hallucinate the expected ayah
+              const promptText =
                 "تلاوة القرآن الكريم قراءة واضحة باللغة العربية الفصحى";
 
               const formData = new FormData();
@@ -385,7 +387,7 @@ export function useContinuousASR(isListening: boolean) {
 
                   // Save user's voice for this word / phrase in vault
                   userAudioVault.saveRecording(
-                    `word_${currentWordIndex}`,
+                    `word_${recordedForWordIndex}`,
                     audioBlob,
                     transcriptText,
                   );
@@ -398,9 +400,12 @@ export function useContinuousASR(isListening: boolean) {
                   // Update LiveTranscript display (Crucial for Mobile where Web Speech is absent)
                   setLiveTranscriptRef.current(transcriptText);
 
-                  // Whisper path: also use the high-confidence Groq transcript to advance words.
-                  // On mobile this is the PRIMARY path since Web Speech API is unreliable.
-                  processSpeechRef.current([transcriptText]);
+                  // Only feed Whisper's transcript into processSpeech if wordIndex hasn't already
+                  // been advanced by Web Speech while this chunk was uploading/transcribing.
+                  const latestWordIndex = useRecitationStore.getState().wordIndex;
+                  if (latestWordIndex === recordedForWordIndex) {
+                    processSpeechRef.current([transcriptText]);
+                  }
                 } else if (!data.success) {
                   // Restore "Listening" indicator on mobile so the screen is never blank after a failed chunk
                   if (!SpeechRecognitionClass) {
@@ -424,6 +429,10 @@ export function useContinuousASR(isListening: boolean) {
             !localRecorder
           )
             return;
+
+          if (useRecitationStore.getState().isAudioPlaying) {
+            audioPlayedDuringChunk = true;
+          }
 
           vadAnalyser.getByteTimeDomainData(
             vadDataArray as unknown as Uint8Array<ArrayBuffer>,
