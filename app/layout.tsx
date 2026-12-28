@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   },
 
   title: {
-    default: "Tilawah — AI Quran Recitation Checker & Tajweed Teacher",
+    default: "Tilawah - Quran Recitation Checker & Tajweed Teacher",
     template: "%s | Tilawah",
   },
 
