@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Header from "@/components/Layout/Header";
 import BottomNav from "@/components/Layout/BottomNav";
 import SettingsDrawer from "@/components/UI/SettingsDrawer";
+import ShareProgressCard from "@/components/UI/ShareProgressCard";
 import MakhrajDiagram, { MakhrajPoint } from "@/components/Learning/MakhrajDiagram";
 import { QariAudioManager } from "@/lib/qariAudio";
 import { saveLearningProgress, getLearningProgress, saveLastPosition } from "@/lib/progress";
@@ -761,6 +762,18 @@ export default function LetterLessonPage() {
                     </motion.div>
                   )}
                 </AnimatePresence>
+
+                {asrResult === "success" && (
+                  <div className="w-full max-w-md mt-2">
+                    <ShareProgressCard
+                      surahName={`Letter ${lesson.name}`}
+                      surahArabic={lesson.char}
+                      accuracy={100}
+                      wordsCount={1}
+                      surahId={`learn/arabic-letters/${letterId}`}
+                    />
+                  </div>
+                )}
               </div>
 
             </div>
