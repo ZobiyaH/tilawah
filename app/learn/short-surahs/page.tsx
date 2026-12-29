@@ -21,6 +21,7 @@ import { normalizeArabic } from "@/lib/arabic/normalize";
 import { transcribeAudio } from "@/lib/speech/transcribe";
 import { preloadAudio, getWordAudio } from "@/lib/audio/qariCDN";
 import HearWhatYouSaidButton from "@/components/audio/HearWhatYouSaidButton";
+import ShareProgressCard from "@/components/UI/ShareProgressCard";
 
 const SHORT_SURAHS = [
   { id: "1", name: "Al-Fatiha", arName: "الفاتحة", totalAyat: 7, isAvailable: true },
@@ -612,6 +613,17 @@ export default function ShortSurahsPage() {
                     <span className="text-[9px] text-[#c8993c] font-bold uppercase tracking-[2px] block mb-1">
                       Recitation Monitor
                     </span>
+                    {correctCount > 0 && (
+                      <div className="w-full text-left">
+                        <ShareProgressCard
+                          surahName={surahMeta.name}
+                          surahArabic={surahMeta.arName}
+                          accuracy={Math.round((correctCount / (allWords.length || 1)) * 100)}
+                          wordsCount={correctCount}
+                          surahId={surahMeta.id}
+                        />
+                      </div>
+                    )}
                     
                     <div className="flex flex-col gap-2">
                       <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">

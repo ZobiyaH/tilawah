@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/learn/short-surahs',
     '/learn/tajweed',
     '/recite',
+    '/halaqah',
     '/guides',
     '/learn-surah-al-fatiha-with-tajweed',
     '/practice-surah-al-mulk-recitation',

@@ -18,7 +18,7 @@ let globalVadAnalyser: AnalyserNode | null = null;
 let isRecognitionRunning = false;
 let pauseTimeout: NodeJS.Timeout | null = null;
 let lastAudioEndedAt = 0;
-const AUDIO_COOLDOWN_MS = 1200;
+const AUDIO_COOLDOWN_MS = 600;
 let activeRecognitionInstance: any = null;
 
 export function isAudioInCooldown(): boolean {

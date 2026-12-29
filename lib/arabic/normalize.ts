@@ -30,6 +30,7 @@ export function normalizeArabic(str: string): string {
     .replace(/ؤ/g, "و") // normalize Waw with Hamza
     .replace(/ئ/g, "ي") // normalize Ya with Hamza
     .replace(/ء/g, "") // strip standalone hamza for phonetic matching
+    .replace(/[.,،؟!:"'()\[\]{}«»\-…]/g, "") // strip ASR punctuation
     .trim();
 
   if (normCache.size > 5000) normCache.clear();

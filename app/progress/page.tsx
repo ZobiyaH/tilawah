@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "../../components/Layout/Header";
 import BottomNav from "../../components/Layout/BottomNav";
 import { SessionResult } from "../../types";
+import ShareProgressCard from "../../components/UI/ShareProgressCard";
 import {
   AreaChart,
   Area,
@@ -158,6 +159,21 @@ export default function ProgressPage() {
             </div>
           </div>
         </section>
+
+        {/* Share Latest Saved Progress */}
+        {sessions.length > 0 && (() => {
+          const latest = sessions[sessions.length - 1];
+          return (
+            <section>
+              <ShareProgressCard
+                surahName={latest.surahName}
+                accuracy={latest.accuracy}
+                wordsCount={latest.totalWords}
+                surahId={latest.surahId}
+              />
+            </section>
+          );
+        })()}
 
         {/* Dashboard Actions */}
         <section className="flex justify-between items-center mt-2">

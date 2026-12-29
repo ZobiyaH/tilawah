@@ -206,6 +206,29 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Halaqah & Study-Group Challenges */}
+      <section className="py-8 px-6 bg-white border-y border-[#c8993c]/15">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-5 bg-gradient-to-r from-[#102820] to-[#1e5e4a] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-[#c8993c]/30">
+          <div className="flex flex-col gap-1.5 text-center md:text-left">
+            <span className="text-[10px] font-bold uppercase tracking-[3px] text-[#c8993c]">
+              Community &amp; Madrasah Mode
+            </span>
+            <h2 className="text-xl sm:text-2xl font-black">
+              Start a Weekly Halaqah Surah Challenge
+            </h2>
+            <p className="text-xs sm:text-sm text-emerald-100/90 max-w-xl">
+              Invite friends, family, or weekend madrasah classes to recite a shared surah together and track weekly goals.
+            </p>
+          </div>
+          <Link
+            href="/halaqah"
+            className="shrink-0 px-6 py-3 rounded-xl bg-[#c8993c] hover:bg-[#d6a94e] text-[#1a1208] font-black text-xs uppercase tracking-wider shadow-sm transition-all"
+          >
+            Open Halaqah Challenges
+          </Link>
+        </div>
+      </section>
+
       {/* TRY IT RIGHT NOW MINI-DEMO SECTION */}
       <section className="py-12 md:py-16 px-6 bg-[#faf6ee] dark:bg-zinc-950 border-b border-[#c8993c]/15 relative overflow-hidden">
         {/* Subtle geometric pattern overlay */}

@@ -24,6 +24,7 @@ import { useToast } from "../../../components/UI/Toast";
 import BottomNav from "../../../components/Layout/BottomNav";
 import MicCheckModal from "../../../components/Listening/MicCheckModal";
 import HearWhatYouSaidButton from "../../../components/audio/HearWhatYouSaidButton";
+import ShareProgressCard from "../../../components/UI/ShareProgressCard";
 
 import { saveLastPosition, getLastPosition } from "../../../lib/progress";
 
@@ -690,6 +691,16 @@ export default function RecitationPage() {
             </div>
           </div>
 
+          {liveAccuracy !== null && (
+            <ShareProgressCard
+              surahName={surahMeta?.englishName || surahData.name}
+              surahArabic={surahData.name}
+              accuracy={liveAccuracy}
+              wordsCount={totalChecked}
+              surahId={surahId}
+            />
+          )}
+
           {/* Timeline Feedbacks */}
           <div className="card p-6 flex flex-col h-[280px]">
             <h3 className="text-[#6b7280] font-extrabold uppercase text-[10px] tracking-wider mb-4">
@@ -867,6 +878,16 @@ export default function RecitationPage() {
                   </div>
                 </div>
               </div>
+
+              {liveAccuracy !== null && (
+                <ShareProgressCard
+                  surahName={surahMeta?.englishName || surahData.name}
+                  surahArabic={surahData.name}
+                  accuracy={liveAccuracy}
+                  wordsCount={totalChecked}
+                  surahId={surahId}
+                />
+              )}
 
               {/* Timeline Logs */}
               <div className="flex flex-col gap-3">
