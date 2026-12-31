@@ -114,11 +114,10 @@ export default function HeroPreviewCard() {
               key={word.arabic}
               type="button"
               onClick={() => setSelectedIdx(idx)}
-              className={`font-amiri text-2xl sm:text-[26px] px-3 py-1 rounded-xl transition-colors duration-150 cursor-pointer ${
-                isActive
-                  ? 'bg-[#1e5e4a] text-white shadow-sm ring-2 ring-[#c8993c]/40'
-                  : 'text-[#1a1208] dark:text-zinc-100 hover:bg-[#c8993c]/15'
-              }`}
+              className={`font-amiri text-2xl sm:text-[26px] px-3 py-1 rounded-xl transition-colors duration-150 cursor-pointer ${isActive
+                ? 'bg-[#1e5e4a] text-white shadow-sm ring-2 ring-[#c8993c]/40'
+                : 'text-[#1a1208] dark:text-zinc-100 hover:bg-[#c8993c]/15'
+                }`}
             >
               {word.arabic}
             </button>

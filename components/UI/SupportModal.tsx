@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, X } from "lucide-react";
+import { Lock } from "lucide-react";
 
 interface SupportModalProps {
   isOpen: boolean;

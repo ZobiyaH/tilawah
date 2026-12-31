@@ -8,14 +8,12 @@ import { useRouter } from "next/navigation";
 import Header from "@/components/Layout/Header";
 import BottomNav from "@/components/Layout/BottomNav";
 import { EmailCapture } from "@/components/email/EmailCapture";
-import { getWordAudio } from "@/lib/audio/qariCDN";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function LandingPage() {
   const router = useRouter();
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(null);
   const [showWelcome, setShowWelcome] = useState(false);
-  const [demoTapped, setDemoTapped] = useState(false);
 
   const toggleFaq = (idx: number) => {
     setOpenFaqIdx(openFaqIdx === idx ? null : idx);
