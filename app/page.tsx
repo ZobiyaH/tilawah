@@ -103,12 +103,79 @@ export default function LandingPage() {
           .animate-wave-g { animation: wave-bounce-1 1.3s ease-in-out infinite 0.25s; transform-origin: center; }
           .animate-wave-h { animation: wave-bounce-2 0.9s ease-in-out infinite 0.35s; transform-origin: center; }
           .animate-wave-i { animation: wave-bounce-3 1.5s ease-in-out infinite 0.05s; transform-origin: center; }
+
+
+          /* Tilawah - Cinematic Mushaf Depth Animation */
+
+          @keyframes mushafDepth {
+            0%, 100% {
+              transform:
+                perspective(1200px)
+                scale(1)
+                rotateY(-1deg)
+                rotateX(0deg);
+            }
+
+            50% {
+              transform:
+                perspective(1200px)
+                scale(1.055)
+                rotateY(1deg)
+                rotateX(0.5deg);
+            }
+          }
+
+          .animate-mushaf-float {
+            animation: mushafDepth 8s ease-in-out infinite;
+            transform-origin: center center;
+            will-change: transform;
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .animate-mushaf-float {
+              animation: none !important;
+            }
+          }
         `}} />
 
         {/* Soft Background Glow Orbs */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-[#1e5e4a]/8 via-[#c8993c]/12 to-transparent rounded-full blur-3xl pointer-events-none animate-pulse-gentle"></div>
-        <div className="absolute inset-0 opacity-[0.18] pointer-events-none bg-[url('/images/quran_bg.png')] bg-[position:50%_-10%] bg-[length:150%_auto] md:bg-center md:bg-cover bg-no-repeat"></div>
+        <div className="absolute z-0 top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-[#1e5e4a]/8 via-[#c8993c]/12 to-transparent rounded-full blur-3xl pointer-events-none animate-pulse-gentle"></div>
 
+        {/* Subtle Hero Background */}
+        <div className="hidden md:block absolute inset-0 z-0 opacity-[8] pointer-events-none bg-[url('/images/gradient-bg.png')] bg-center bg-repeat"></div>
+        {/* Mushaf Background - Above Hero Background */}
+        {/* Mushaf Background */}
+        <div
+          className="
+            absolute
+            inset-x-0
+            top-[-150px]
+            h-[750px]
+            z-10
+            pointer-events-none
+            opacity-[5.5]
+
+            md:-top-10
+            md:h-full
+            md:left-24
+            md:right-auto
+            md:w-[66%]
+            md:max-w-[540px]
+          "
+        >
+          <div
+            className="
+              absolute inset-0
+              opacity-[0.45]
+              bg-[url('/images/quran_bg.png')]
+              bg-no-repeat
+              bg-[length:115%_auto]
+              bg-center
+              md:bg-contain
+              animate-mushaf-float
+            "
+          />
+        </div>
         {/* Silhouette of Elegant Arch vector at bottom */}
         <div className="absolute bottom-0 left-0 right-0 h-28 opacity-10 pointer-events-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 320%22><path fill=%22%23c8993c%22 fill-opacity=%221%22 d=%22M0,192L48,197.3C96,203,192,213,288,208C384,203,480,181,576,181.3C672,181,768,203,864,197.3C960,192,1056,160,1152,144C1248,128,1344,128,1392,128L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z%22></path></svg>')] bg-cover bg-bottom"></div>
 
@@ -194,8 +261,16 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 w-full">
-              <HeroPreviewCard />
+            <div className="lg:col-span-5 w-full relative">
+              {/* Subtle animated ambient halo behind preview card */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute -inset-6 -z-10 rounded-[32px] bg-[radial-gradient(circle_at_75%_25%,rgba(197,155,39,0.18),transparent_58%),radial-gradient(circle_at_25%_85%,rgba(15,81,50,0.12),transparent_62%)] blur-2xl"
+              />
+              <div className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-[#0F5132]/10 via-[#C59B27]/15 to-[#0F5132]/10 blur-2xl animate-pulse-gentle" />
+              <div className="relative">
+                <HeroPreviewCard />
+              </div>
             </div>
           </div>
 
@@ -239,7 +314,7 @@ export default function LandingPage() {
 
 
       {/* 2. LEARNING TRACKS / PATHS SECTION */}
-      <section className="py-10 md:py-16 px-6 bg-gradient-to-b from-white via-[#faf6ee]/50 to-white dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 border-b border-[#c8993c]/15">
+      <section className="py-10 md:py-12 px-6 bg-gradient-to-b from-white via-[#faf6ee]/50 to-white dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 border-b border-[#c8993c]/15">
         <div className="max-w-5xl mx-auto flex flex-col gap-12 md:gap-14">
           <div className="text-center flex flex-col items-center gap-3">
             <span className="text-[#c8993c] text-[10px] font-black uppercase tracking-[2px] bg-white dark:bg-zinc-800 px-4 py-1.5 rounded-full border border-[#c8993c]/20 shadow-xs">
@@ -300,7 +375,7 @@ export default function LandingPage() {
       </section>
 
       {/* 2. THE CHALLENGE SECTION */}
-      <section className="py-20 md:py-28 px-6 bg-gradient-to-b from-[#faf6ee] via-white to-[#faf6ee] border-b border-[#c8993c]/15 relative">
+      <section className="py-12 md:py-16 px-6 bg-gradient-to-b from-[#faf6ee] via-white to-[#faf6ee] border-b border-[#c8993c]/15 relative">
         <div className="absolute inset-0 bg-[radial-gradient(#c8993c10_1.5px,transparent_1.5px)] [background-size:20px_20px] pointer-events-none" />
         <div className="max-w-5xl mx-auto flex flex-col gap-12 md:gap-16 relative z-10">
 
