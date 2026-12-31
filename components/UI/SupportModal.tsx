@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { Lock, X } from "lucide-react";
 
 interface SupportModalProps {
   isOpen: boolean;
@@ -86,27 +87,23 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
   const finalAmount = customAmount
     ? Number(customAmount)
     : currency === "INR"
-    ? currentTierObj?.amountINR || 299
-    : currentTierObj?.amountUSD || 5;
+      ? currentTierObj?.amountINR || 299
+      : currentTierObj?.amountUSD || 5;
 
   const handleSupport = async () => {
     setIsProcessing(true);
     setSuccessMessage(null);
 
-    // If USD is selected and an international gateway/link is configured:
-    const internationalLink = process.env.NEXT_PUBLIC_INTERNATIONAL_DONATION_URL;
-    if (currency === "USD" && internationalLink) {
-      window.open(internationalLink, "_blank", "noopener,noreferrer");
+    // If USD is selected, route to the PayPal /support page with the selected amount
+    if (currency === "USD") {
       setIsProcessing(false);
       onClose();
+      window.location.href = `/support?amount=${encodeURIComponent(String(finalAmount))}`;
       return;
     }
 
-    // Direct Razorpay.me personal link (ideal for individual creators)
-    const razorpayMeUrl = process.env.NEXT_PUBLIC_RAZORPAY_ME_URL || "https://razorpay.me/@tilawahbyzobiyahussain";
+    // Create a verified server-side Razorpay order when API Key is configured
     const rzpKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-
-    // If API Key is present, attempt embedded Razorpay modal
     if (rzpKey) {
       if (!window.Razorpay) {
         const script = document.createElement("script");
@@ -121,10 +118,22 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
 
       if (window.Razorpay) {
         try {
+          const orderRes = await fetch("/api/razorpay/create-order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ amount: finalAmount }),
+          });
+          const orderData = await orderRes.json();
+
+          if (!orderRes.ok || !orderData?.orderId) {
+            throw new Error(orderData?.error || "Failed to create Razorpay order");
+          }
+
           const options = {
-            key: rzpKey,
-            amount: currency === "INR" ? finalAmount * 100 : finalAmount * 100 * 85,
-            currency: "INR",
+            key: orderData.keyId || rzpKey,
+            amount: orderData.amount,
+            currency: orderData.currency || "INR",
+            order_id: orderData.orderId,
             name: "Tilawah Project",
             description: `Gift / Support — ${currentTierObj?.name || "Developer Patronage"}`,
             image: "/icon.png",
@@ -134,13 +143,33 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
             theme: {
               color: "#1e5e4a",
             },
-            handler: function () {
-              setIsProcessing(false);
-              setSuccessMessage("جزاكم الله خيراً — Thank you for supporting Tilawah!");
-              setTimeout(() => {
-                onClose();
-                setSuccessMessage(null);
-              }, 3000);
+            handler: async function (response: {
+              razorpay_order_id: string;
+              razorpay_payment_id: string;
+              razorpay_signature: string;
+            }) {
+              try {
+                const verifyRes = await fetch("/api/razorpay/verify-payment", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(response),
+                });
+                const verifyData = await verifyRes.json();
+                if (!verifyRes.ok || !verifyData?.verified) {
+                  setIsProcessing(false);
+                  setSuccessMessage("Payment verification failed. Please contact support.");
+                  return;
+                }
+                setIsProcessing(false);
+                setSuccessMessage("جزاكم الله خيراً — Thank you for supporting Tilawah!");
+                setTimeout(() => {
+                  onClose();
+                  setSuccessMessage(null);
+                }, 3000);
+              } catch {
+                setIsProcessing(false);
+                setSuccessMessage("Payment verification failed. Please contact support.");
+              }
             },
             modal: {
               ondismiss: function () {
@@ -160,6 +189,7 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
     }
 
     // Direct 1-click fallback to your verified Razorpay.me link
+    const razorpayMeUrl = process.env.NEXT_PUBLIC_RAZORPAY_ME_URL || "https://razorpay.me/@tilawahbyzobiyahussain";
     if (razorpayMeUrl) {
       const targetUrl = razorpayMeUrl.startsWith("http") ? razorpayMeUrl : `https://${razorpayMeUrl}`;
       window.open(targetUrl, "_blank", "noopener,noreferrer");
@@ -221,11 +251,10 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
                     setCurrency("INR");
                     setCustomAmount("");
                   }}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                    currency === "INR"
-                      ? "bg-[#c8993c] text-white shadow"
-                      : "text-zinc-300 hover:text-white"
-                  }`}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${currency === "INR"
+                    ? "bg-[#c8993c] text-white shadow"
+                    : "text-zinc-300 hover:text-white"
+                    }`}
                 >
                   🇮🇳 INR (₹)
                 </button>
@@ -235,18 +264,12 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
                     setCurrency("USD");
                     setCustomAmount("");
                   }}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                    currency === "USD"
-                      ? "bg-[#c8993c] text-white shadow"
-                      : "text-zinc-300 hover:text-white"
-                  }`}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${currency === "USD"
+                    ? "bg-[#c8993c] text-white shadow"
+                    : "text-zinc-300 hover:text-white"
+                    }`}
                 >
-                  <span>🌍 Global / USD ($)</span>
-                  {!process.env.NEXT_PUBLIC_INTERNATIONAL_DONATION_URL && (
-                    <span className="text-[8px] uppercase tracking-wider font-extrabold bg-amber-400/20 text-amber-200 px-1 py-0.2 rounded">
-                      Soon
-                    </span>
-                  )}
+                  <span>Global / USD ($)</span>
                 </button>
               </div>
             </div>
@@ -254,16 +277,16 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
             {/* Modal Body: Compact & Zero Mobile Scrolling needed to reach custom amount */}
             <div className="p-3.5 sm:p-6 flex flex-col gap-3 sm:gap-4 overflow-y-auto">
               {/* Transparent Statement on Nature of Support */}
-              <div className="bg-[#1e5e4a]/5 dark:bg-[#1e5e4a]/15 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-[#1e5e4a]/15 flex items-start gap-2.5">
-                <span className="text-base sm:text-lg flex-shrink-0 mt-0.5">🌱</span>
-                <div className="flex flex-col gap-0.5 text-left">
-                  <span className="font-amiri font-bold text-[#1e5e4a] dark:text-emerald-400 text-sm sm:text-base leading-snug">
-                    &ldquo;مَنْ صَنَعَ إِلَيْكُمْ مَعْرُوفًا فَكَافِئُوهُ&rdquo;
-                  </span>
-                  <p className="text-[10px] sm:text-[10.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
-                    Tilawah is built and maintained by an independent creator. Contributions are voluntary gifts (Hadiyyah) to maintain speech recognition servers, audio CDN infrastructure, and support the creator&apos;s time, ongoing maintenance, and personal sustenance.
-                  </p>
-                </div>
+              <div className="bg-white/75 dark:bg-zinc-900/60 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl border border-[#C59B27]/20 border-l-2 border-l-[#C59B27]">
+                <p
+                  dir="rtl"
+                  className="font-amiri font-bold text-[#0F5132] dark:text-emerald-400 text-base sm:text-lg leading-loose text-right"
+                >
+                  &ldquo;مَنْ صَنَعَ إِلَيْكُمْ مَعْرُوفًا فَكَافِئُوهُ&rdquo;
+                </p>
+                <p className="text-[11px] sm:text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed mt-0.5">
+                  Contributions are voluntary gifts (Hadiyyah) supporting speech recognition servers, audio CDN, and independent maintenance.
+                </p>
               </div>
 
               {/* Tiers Grid */}
@@ -284,11 +307,10 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
                           setSelectedTier(tier.id);
                           setCustomAmount("");
                         }}
-                        className={`relative rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border transition-all text-left flex flex-col justify-between cursor-pointer ${
-                          isSelected
-                            ? "bg-white dark:bg-zinc-900 border-[#c8993c] ring-2 ring-[#c8993c]/30 shadow-md"
-                            : "bg-white/60 dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800 hover:border-[#c8993c]/50"
-                        }`}
+                        className={`relative rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border transition-all text-left flex flex-col justify-between cursor-pointer ${isSelected
+                          ? "bg-white dark:bg-zinc-900 border-[#c8993c] ring-2 ring-[#c8993c]/30 shadow-md"
+                          : "bg-white/60 dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800 hover:border-[#c8993c]/50"
+                          }`}
                       >
                         {tier.popular && (
                           <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full text-[7px] sm:text-[8px] font-black uppercase tracking-wider bg-[#c8993c] text-white shadow-xs">
@@ -397,15 +419,12 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps) {
                   </span>
                 </button>
 
-                <p className="text-[9px] sm:text-[9.5px] text-zinc-400 dark:text-zinc-500 text-center flex items-center justify-center gap-1">
-                  <span>🔒 Secure Checkout via Razorpay · Voluntary Gift / Support (Not 80G tax-exempt) · Sustains Platform &amp; Creator</span>
+                <p className="text-[10.5px] sm:text-[11px] text-zinc-600 dark:text-zinc-400 text-center flex items-center justify-center gap-1.5">
+                  <Lock className="h-3 w-3 text-[#0F5132] dark:text-emerald-400 flex-shrink-0" />
+                  <span>
+                    Secure checkout via {currency === "USD" ? "PayPal" : "Razorpay"} · Voluntary gift · Not 80G tax-exempt
+                  </span>
                 </p>
-
-                {currency === "USD" && !process.env.NEXT_PUBLIC_INTERNATIONAL_DONATION_URL && (
-                  <p className="text-[10px] sm:text-[11px] text-amber-800 dark:text-amber-200 text-center bg-amber-500/10 p-2 rounded-xl border border-amber-500/30 leading-relaxed">
-                    🌍 <strong>International Payments:</strong> Direct international gateway (PayPal &amp; Global Cards) is currently undergoing verification and will be active soon! If you have an Indian card or UPI, you can support via INR (₹) above.
-                  </p>
-                )}
               </div>
             </div>
           </motion.div>

@@ -228,7 +228,7 @@ export default function Header({ onOpenSettings }: HeaderProps = {}) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 py-1.5 px-4 sm:px-6 border-b border-[#c8993c]/20 bg-[#faf6ee]/90 dark:bg-[#0f1a14]/90 backdrop-blur-md transition-colors w-full shadow-sm">
+    <header className="sticky top-0 z-50 py-1.5 px-2 sm:px-6 border-b border-[#c8993c]/20 bg-[#faf6ee]/90 dark:bg-[#0f1a14]/90 backdrop-blur-md transition-colors w-full shadow-sm">
       <UserGuideModal isOpen={guideOpen} onClose={() => setGuideOpen(false)} />
 
       <SettingsDrawer
@@ -236,7 +236,7 @@ export default function Header({ onOpenSettings }: HeaderProps = {}) {
         onClose={() => setInternalSettingsOpen(false)}
       />
 
-      <div className="max-w-6xl mx-auto flex justify-between items-center gap-2 sm:gap-4">
+      <div className="max-w-6xl mx-auto flex justify-between items-center gap-1 sm:gap-4">
         <Link
           href="/"
           className="flex items-center gap-1.5 sm:gap-2 select-none group flex-shrink-0 min-w-0"
@@ -248,7 +248,7 @@ export default function Header({ onOpenSettings }: HeaderProps = {}) {
           />
         </Link>
 
-        <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
           <button
             onClick={() =>
               window.dispatchEvent(new CustomEvent("open-install-prompt"))

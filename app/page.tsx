@@ -3,6 +3,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import HeroPreviewCard from "@/components/Home/HeroPreviewCard";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Layout/Header";
 import BottomNav from "@/components/Layout/BottomNav";
@@ -64,9 +65,10 @@ export default function LandingPage() {
     <div className="min-h-screen pb-28 md:pb-16 bg-[#faf6ee] dark:bg-zinc-950 text-[#1a1208] dark:text-zinc-100 flex flex-col font-sans transition-colors duration-200">
       <Header />
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden pt-3 pb-12 md:pt-4 md:pb-16 px-6 text-center flex flex-col items-center justify-center bg-gradient-to-b from-[#faf6ee] via-white to-[#faf6ee]">
+      <section className="relative overflow-hidden pt-3 pb-6 md:pt-4 md:pb-8 px-6 text-center flex flex-col items-center justify-center bg-gradient-to-b from-[#faf6ee] via-white to-[#faf6ee]">
         {/* Custom CSS animations for drifting light and bokeh particles */}
-        <style dangerouslySetInnerHTML={{__html: `
+        <style dangerouslySetInnerHTML={{
+          __html: `
           @keyframes float-slow {
             0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); opacity: 0.15; }
             50% { transform: translateY(-30px) scale(1.15) rotate(180deg); opacity: 0.35; }
@@ -107,88 +109,96 @@ export default function LandingPage() {
 
         {/* Soft Background Glow Orbs */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-[#1e5e4a]/8 via-[#c8993c]/12 to-transparent rounded-full blur-3xl pointer-events-none animate-pulse-gentle"></div>
-        <div className="absolute inset-0 opacity-[0.18] pointer-events-none bg-[url('/images/quran_bg.png')] bg-center bg-cover bg-no-repeat"></div>
+        <div className="absolute inset-0 opacity-[0.18] pointer-events-none bg-[url('/images/quran_bg.png')] bg-[position:50%_-10%] bg-[length:150%_auto] md:bg-center md:bg-cover bg-no-repeat"></div>
 
         {/* Silhouette of Elegant Arch vector at bottom */}
         <div className="absolute bottom-0 left-0 right-0 h-28 opacity-10 pointer-events-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 320%22><path fill=%22%23c8993c%22 fill-opacity=%221%22 d=%22M0,192L48,197.3C96,203,192,213,288,208C384,203,480,181,576,181.3C672,181,768,203,864,197.3C960,192,1056,160,1152,144C1248,128,1344,128,1392,128L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z%22></path></svg>')] bg-cover bg-bottom"></div>
 
-        <div className="max-w-4xl mx-auto flex flex-col items-center gap-6 relative z-10">
+        <div className="max-w-6xl mx-auto flex flex-col items-center gap-4 relative z-10 text-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="lg:col-span-7 flex flex-col items-center gap-3.5 text-center">
 
-          {/* Badge Tag */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#c8993c]/30 shadow-sm text-xs font-bold text-[#1e5e4a] tracking-normal">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-gold animate-pulse">
-              <path fillRule="evenodd" d="M9 4.5a.75.75 0 0 1 .721.544l.813 2.846a3.75 3.75 0 0 0 2.576 2.576l2.846.813a.75.75 0 0 1 0 1.442l-2.846.813a3.75 3.75 0 0 0-2.576 2.576l-.813 2.846a.75.75 0 0 1-1.442 0l-.813-2.846a3.75 3.75 0 0 0-2.576-2.576l-2.846-.813a.75.75 0 0 1 0-1.442l2.846-.813A3.75 3.75 0 0 0 7.466 7.89l.813-2.846A.75.75 0 0 1 9 4.5ZM18 1.5a.75.75 0 0 1 .728.552l.38 1.33a1.875 1.875 0 0 0 1.29 1.29l1.33.38a.75.75 0 0 1 0 1.456l-1.33.38a1.875 1.875 0 0 0-1.29 1.29l-.38 1.33a.75.75 0 0 1-1.456 0l-.38-1.33a1.875 1.875 0 0 0-1.29-1.29l-1.33-.38a.75.75 0 0 1 0-1.456l1.33-.38a1.875 1.875 0 0 0 1.29-1.29l.38-1.33A.75.75 0 0 1 18 1.5ZM4.5 16.5a.75.75 0 0 1 .728.552l.38 1.33a1.875 1.875 0 0 0 1.29 1.29l1.33.38a.75.75 0 0 1 0 1.456l-1.33.38a1.875 1.875 0 0 0-1.29 1.29l-.38 1.33a.75.75 0 0 1-1.456 0l-.38-1.33a1.875 1.875 0 0 0-1.29-1.29l-1.33-.38a.75.75 0 0 1 0-1.456l1.33-.38a1.875 1.875 0 0 0 1.29-1.29l.38-1.33A.75.75 0 0 1 4.5 16.5Z" clipRule="evenodd" />
-            </svg>
-            Verified Real-Time Quran Recitation Assistant
-          </div>
+              {/* Badge Tag */}
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#c8993c]/30 shadow-sm text-xs font-bold text-[#1e5e4a] tracking-normal">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-gold animate-pulse">
+                  <path fillRule="evenodd" d="M9 4.5a.75.75 0 0 1 .721.544l.813 2.846a3.75 3.75 0 0 0 2.576 2.576l2.846.813a.75.75 0 0 1 0 1.442l-2.846.813a3.75 3.75 0 0 0-2.576 2.576l-.813 2.846a.75.75 0 0 1-1.442 0l-.813-2.846a3.75 3.75 0 0 0-2.576-2.576l-2.846-.813a.75.75 0 0 1 0-1.442l2.846-.813A3.75 3.75 0 0 0 7.466 7.89l.813-2.846A.75.75 0 0 1 9 4.5ZM18 1.5a.75.75 0 0 1 .728.552l.38 1.33a1.875 1.875 0 0 0 1.29 1.29l1.33.38a.75.75 0 0 1 0 1.456l-1.33.38a1.875 1.875 0 0 0-1.29 1.29l-.38 1.33a.75.75 0 0 1-1.456 0l-.38-1.33a1.875 1.875 0 0 0-1.29-1.29l-1.33-.38a.75.75 0 0 1 0-1.456l1.33-.38a1.875 1.875 0 0 0 1.29-1.29l.38-1.33A.75.75 0 0 1 18 1.5ZM4.5 16.5a.75.75 0 0 1 .728.552l.38 1.33a1.875 1.875 0 0 0 1.29 1.29l1.33.38a.75.75 0 0 1 0 1.456l-1.33.38a1.875 1.875 0 0 0-1.29 1.29l-.38 1.33a.75.75 0 0 1-1.456 0l-.38-1.33a1.875 1.875 0 0 0-1.29-1.29l-1.33-.38a.75.75 0 0 1 0-1.456l1.33-.38a1.875 1.875 0 0 0 1.29-1.29l.38-1.33A.75.75 0 0 1 4.5 16.5Z" clipRule="evenodd" />
+                </svg>
+                Verified Real-Time Quran Recitation Assistant
+              </div>
 
-          {/* Centered Wide Bismillah Banner */}
-          <div className="w-full max-w-2xl mx-auto py-2.5 px-6 rounded-3xl bg-white/80 border border-[#c8993c]/30 shadow-md backdrop-blur-xl flex items-center justify-center group hover:border-[#c8993c]/50 transition-all">
-            <span className="font-amiri text-2xl md:text-4xl text-[#c8993c] select-none leading-relaxed text-center block w-full drop-shadow-sm group-hover:scale-105 transition-transform">
-              بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
-            </span>
-          </div>
+              {/* Centered Wide Bismillah Banner */}
+              <div className="w-full max-w-2xl mx-auto py-2.5 px-6 rounded-3xl bg-white/80 border border-[#c8993c]/30 shadow-md backdrop-blur-xl flex items-center justify-center group hover:border-[#c8993c]/50 transition-all">
+                <span className="font-amiri text-2xl md:text-4xl text-[#c8993c] select-none leading-relaxed text-center block w-full drop-shadow-sm group-hover:scale-105 transition-transform">
+                  بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+                </span>
+              </div>
 
-          {/* Hero Headers */}
-          <div className="flex flex-col gap-3 max-w-3xl">
-            <h1 className="text-3xl md:text-5xl font-black text-[#1a1208] leading-[1.15] font-amiri">
-              Recite the Quran correctly.<br />
-              <span className="text-[#1e5e4a] inline-block border-b-4 border-[#c8993c]/40 pb-1">
-                From your very first letter.
-              </span>
-            </h1>
-            <p className="text-sm md:text-base text-[#6b7280] font-semibold leading-relaxed max-w-xl mx-auto mt-0.5">
-              Tilawah listens as you recite, catches every mistake instantly,
-              and plays the correct pronunciation from a verified Qari -
-              so you always hear it right.
-            </p>
-          </div>
+              {/* Hero Headers */}
+              <div className="flex flex-col gap-3 max-w-3xl">
+                <h1 className="text-3xl md:text-5xl font-black text-[#1a1208] leading-[1.15] font-amiri">
+                  Recite the Quran correctly.<br />
+                  <span className="text-[#1e5e4a] inline-block border-b-4 border-[#c8993c]/40 pb-1">
+                    From your very first letter.
+                  </span>
+                </h1>
+                <p className="text-sm md:text-base text-[#6b7280] font-semibold leading-relaxed max-w-xl mx-auto mt-0.5">
+                  Tilawah listens as you recite, catches every mistake instantly,
+                  and plays the correct pronunciation from a verified Qari -
+                  so you always hear it right.
+                </p>
+              </div>
 
-          {/* Action CTAs: Three Pathways */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-2.5 w-full max-w-sm sm:max-w-none mt-1 select-none justify-center">
-            {/* Row 1: Side by side */}
-            <div className="flex flex-row gap-2.5 w-full sm:w-auto justify-center">
-              <button
-                type="button"
-                onClick={handleStartBeginner}
-                className="h-14 w-1/2 sm:w-44 flex items-center justify-center font-black px-3 text-sm sm:text-base shadow-lg shadow-[#1e5e4a]/20 transition-all cursor-pointer rounded-2xl bg-[#1e5e4a] hover:bg-[#164738] text-white border border-[#1e5e4a] hover:-translate-y-0.5 active:scale-[0.98]"
-              >
-                I know no Arabic
-              </button>
-              <Link
-                href="/learn"
-                onClick={handleStartBasics}
-                className="h-14 w-1/2 sm:w-44 flex items-center justify-center font-black px-3 text-sm sm:text-base transition-all rounded-2xl border-2 border-[#c8993c] text-[#c8993c] bg-white hover:bg-[#faf6ee] hover:-translate-y-0.5 shadow-sm active:scale-[0.98]"
-              >
-                I know the basics
-              </Link>
+              {/* Action CTAs: Three Pathways */}
+              <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-2.5 w-full max-w-sm sm:max-w-none mt-1 select-none justify-center">
+                {/* Row 1: Side by side */}
+                <div className="flex flex-row gap-2.5 w-full sm:w-auto justify-center">
+                  <button
+                    type="button"
+                    onClick={handleStartBeginner}
+                    className="h-14 w-1/2 sm:w-44 flex items-center justify-center font-black px-3 text-sm sm:text-base shadow-lg shadow-[#1e5e4a]/20 transition-all cursor-pointer rounded-2xl bg-[#1e5e4a] hover:bg-[#164738] text-white border border-[#1e5e4a] hover:-translate-y-0.5 active:scale-[0.98]"
+                  >
+                    I know no Arabic
+                  </button>
+                  <Link
+                    href="/learn"
+                    onClick={handleStartBasics}
+                    className="h-14 w-1/2 sm:w-44 flex items-center justify-center font-black px-3 text-sm sm:text-base transition-all rounded-2xl border-2 border-[#c8993c] text-[#c8993c] bg-white hover:bg-[#faf6ee] hover:-translate-y-0.5 shadow-sm active:scale-[0.98]"
+                  >
+                    I know the basics
+                  </Link>
+                </div>
+
+                {/* Row 2: Full width on mobile, standard w-44 on desktop */}
+                <Link
+                  href="/recite"
+                  className="h-14 w-full sm:w-44 flex items-center justify-center font-black px-4 text-base transition-all rounded-2xl bg-[#c8993c] text-white hover:bg-[#b08432] border border-[#c8993c] shadow-lg shadow-[#c8993c]/20 hover:-translate-y-0.5 active:scale-[0.98]"
+                >
+                  Direct Recitation
+                </Link>
+              </div>
+
+              {/* Waveform Animation */}
+              <div className="flex flex-col items-center gap-2.5 mt-2 select-none">
+                <div className="flex items-center justify-center gap-[5px] h-[44px] bg-white/80 px-6 py-2 rounded-full border border-[#c8993c]/20 shadow-sm backdrop-blur-md">
+                  <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[14px] animate-wave-a"></div>
+                  <div className="w-[4px] rounded-[4px] bg-[#1e5e4a] h-[28px] animate-wave-b"></div>
+                  <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[40px] animate-wave-c"></div>
+                  <div className="w-[4px] rounded-[4px] bg-[#1e5e4a] h-[32px] animate-wave-d"></div>
+                  <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[20px] animate-wave-e"></div>
+                  <div className="w-[4px] rounded-[4px] bg-[#1e5e4a] h-[36px] animate-wave-f"></div>
+                  <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[24px] animate-wave-g"></div>
+                  <div className="w-[4px] rounded-[4px] bg-[#1e5e4a] h-[16px] animate-wave-h"></div>
+                  <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[30px] animate-wave-i"></div>
+                </div>
+                <span className="text-[11px] uppercase tracking-widest text-zinc-500 font-black">
+                  Listening to your recitation…
+                </span>
+              </div>
             </div>
 
-            {/* Row 2: Full width on mobile, standard w-44 on desktop */}
-            <Link
-              href="/recite"
-              className="h-14 w-full sm:w-44 flex items-center justify-center font-black px-4 text-base transition-all rounded-2xl bg-[#c8993c] text-white hover:bg-[#b08432] border border-[#c8993c] shadow-lg shadow-[#c8993c]/20 hover:-translate-y-0.5 active:scale-[0.98]"
-            >
-              Direct Recitation
-            </Link>
-          </div>
-
-          {/* Waveform Animation */}
-          <div className="flex flex-col items-center gap-2.5 mt-2 select-none">
-            <div className="flex items-center justify-center gap-[5px] h-[44px] bg-white/80 px-6 py-2 rounded-full border border-[#c8993c]/20 shadow-sm backdrop-blur-md">
-              <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[14px] animate-wave-a"></div>
-              <div className="w-[4px] rounded-[4px] bg-[#1e5e4a] h-[28px] animate-wave-b"></div>
-              <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[40px] animate-wave-c"></div>
-              <div className="w-[4px] rounded-[4px] bg-[#1e5e4a] h-[32px] animate-wave-d"></div>
-              <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[20px] animate-wave-e"></div>
-              <div className="w-[4px] rounded-[4px] bg-[#1e5e4a] h-[36px] animate-wave-f"></div>
-              <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[24px] animate-wave-g"></div>
-              <div className="w-[4px] rounded-[4px] bg-[#1e5e4a] h-[16px] animate-wave-h"></div>
-              <div className="w-[4px] rounded-[4px] bg-[#c8993c] h-[30px] animate-wave-i"></div>
+            <div className="lg:col-span-5 w-full">
+              <HeroPreviewCard />
             </div>
-            <span className="text-[11px] uppercase tracking-widest text-zinc-500 font-black">
-              Listening to your recitation…
-            </span>
           </div>
 
           {/* Trust Text */}
@@ -229,86 +239,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* TRY IT RIGHT NOW MINI-DEMO SECTION */}
-      <section className="py-12 md:py-16 px-6 bg-[#faf6ee] dark:bg-zinc-950 border-b border-[#c8993c]/15 relative overflow-hidden">
-        {/* Subtle geometric pattern overlay */}
-        <div className="absolute inset-0 opacity-[0.04] bg-[url('/images/islamic_bg_pattern.jpg')] bg-center bg-repeat pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(#c8993c12_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-        
-        <div className="max-w-4xl mx-auto flex flex-col gap-7 items-center relative z-10">
-          <div className="text-center flex flex-col items-center gap-2.5">
-            <span className="text-[#1e5e4a] text-[11px] font-black uppercase tracking-[2.5px] bg-[#1e5e4a]/10 dark:bg-emerald/20 px-4 py-1.5 rounded-full border border-[#1e5e4a]/20 shadow-xs">
-              Interactive Preview
-            </span>
-            <h2 className="text-3xl md:text-4xl font-black text-[#1a1208] dark:text-zinc-100 font-amiri text-center">
-              Try It Right Now
-            </h2>
-            <p className="text-xs md:text-sm text-[#6b7280] dark:text-zinc-400 font-medium max-w-md text-center">
-              Tap the highlighted word to hear authentic Qari pronunciation and see real-time feedback.
-            </p>
-          </div>
-
-          {/* Interactive Card with Enhanced Islamic Aesthetic */}
-          <div className="w-full max-w-2xl p-7 md:p-9 border border-[#c8993c]/35 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md rounded-3xl shadow-[0_16px_36px_rgba(200,153,60,0.08)] flex flex-col items-center justify-center gap-5 transition-all duration-300 relative overflow-hidden group hover:border-[#c8993c]/60">
-            <div className="absolute top-3 left-3 text-[#c8993c]/30 text-xs select-none">✦</div>
-            <div className="absolute top-3 right-3 text-[#c8993c]/30 text-xs select-none">✦</div>
-            <div className="absolute bottom-3 left-3 text-[#c8993c]/30 text-xs select-none">✦</div>
-            <div className="absolute bottom-3 right-3 text-[#c8993c]/30 text-xs select-none">✦</div>
-            
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-extrabold uppercase tracking-widest bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full border border-zinc-200 dark:border-zinc-700">
-                Surah Al-Fatiha · Ayah 1
-              </span>
-            </div>
-
-            {/* Verse Display with Large Arabic Typography */}
-            <div className="flex flex-row-reverse flex-wrap gap-x-5 gap-y-3 justify-center items-center font-amiri text-4xl sm:text-5xl md:text-6xl leading-[2.2] md:leading-[2.4] text-right my-1 relative z-10 select-none">
-              <span className="text-zinc-400 dark:text-zinc-600 transition-colors">بِسْمِ</span>
-              <span className="text-zinc-400 dark:text-zinc-600 transition-colors">اللَّهِ</span>
-              
-              {/* Tappable Word with Clear Visual Affordance */}
-              <button
-                type="button"
-                onClick={() => {
-                  setDemoTapped(true);
-                  const audio = new Audio(getWordAudio(1, 1, 3));
-                  audio.play().catch(() => {});
-                  setTimeout(() => setDemoTapped(false), 1400);
-                }}
-                className={`relative px-4 sm:px-5 py-1 rounded-2xl border-2 font-bold transition-all duration-300 transform active:scale-95 cursor-pointer z-10 ${
-                  demoTapped
-                    ? "text-[#1e5e4a] dark:text-emerald-300 border-[#1e5e4a] bg-emerald-pale/60 dark:bg-emerald-950/60 shadow-lg shadow-emerald-500/20 scale-105"
-                    : "text-[#c8993c] border-[#c8993c]/50 bg-[#faf6ee]/90 dark:bg-zinc-800 hover:bg-[#faf6ee] hover:border-[#c8993c] hover:scale-[1.03] shadow-sm"
-                }`}
-                title="Click to hear word pronunciation"
-              >
-                الرَّحْمَنِ
-                <span className="absolute -top-1.5 -right-1.5 flex h-3.5 w-3.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#c8993c]"></span>
-                </span>
-              </button>
-
-              <span className="text-zinc-400 dark:text-zinc-600 transition-colors">الرَّحِيمِ</span>
-            </div>
-
-            <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 text-xs font-semibold relative z-10 pt-1">
-              <span className="text-[#c8993c]">🔊</span>
-              <span>Tap the gold word <strong className="text-[#c8993c]">&quot;الرَّحْمَنِ&quot;</strong> to play audio recitation</span>
-            </div>
-          </div>
-
-          {/* Decorative Divider */}
-          <div className="w-full relative flex py-1 items-center max-w-xs mx-auto">
-            <div className="flex-grow border-t border-[#c8993c]/25"></div>
-            <span className="flex-shrink mx-3 text-[#c8993c]/60 text-xs font-semibold select-none">✦ ✵ ✦</span>
-            <div className="flex-grow border-t border-[#c8993c]/25"></div>
-          </div>
-        </div>
-      </section>
 
       {/* 2. LEARNING TRACKS / PATHS SECTION */}
-      <section className="py-20 md:py-24 px-6 bg-gradient-to-b from-white via-[#faf6ee]/50 to-white dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 border-b border-[#c8993c]/15">
+      <section className="py-10 md:py-16 px-6 bg-gradient-to-b from-white via-[#faf6ee]/50 to-white dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 border-b border-[#c8993c]/15">
         <div className="max-w-5xl mx-auto flex flex-col gap-12 md:gap-14">
           <div className="text-center flex flex-col items-center gap-3">
             <span className="text-[#c8993c] text-[10px] font-black uppercase tracking-[2px] bg-white dark:bg-zinc-800 px-4 py-1.5 rounded-full border border-[#c8993c]/20 shadow-xs">
@@ -372,7 +305,7 @@ export default function LandingPage() {
       <section className="py-20 md:py-28 px-6 bg-gradient-to-b from-[#faf6ee] via-white to-[#faf6ee] border-b border-[#c8993c]/15 relative">
         <div className="absolute inset-0 bg-[radial-gradient(#c8993c10_1.5px,transparent_1.5px)] [background-size:20px_20px] pointer-events-none" />
         <div className="max-w-5xl mx-auto flex flex-col gap-12 md:gap-16 relative z-10">
-          
+
           <div className="text-center flex flex-col items-center gap-3">
             <span className="text-[#c8993c] text-[10px] font-black uppercase tracking-[2px] bg-[#c8993c]/10 px-4.5 py-1.5 rounded-full border border-[#c8993c]/20 shadow-xs">
               The Challenge
@@ -393,7 +326,7 @@ export default function LandingPage() {
                 Finding a qualified local teacher can be challenging, especially one with a flexible schedule.
               </p>
             </div>
-            
+
             <div className="card p-8 flex flex-col items-center text-center gap-6 bg-white/90 border border-[#c8993c]/15 rounded-3xl shadow-sm hover:shadow-xl hover:border-[#c8993c]/50 hover:-translate-y-1 transition-all duration-300 group">
               <div className="w-12 h-12 rounded-xl bg-[#c8993c]/10 text-[#c8993c] flex items-center justify-center font-bold text-lg group-hover:scale-110 transition-transform">
                 02
@@ -443,7 +376,7 @@ export default function LandingPage() {
                 Hear the correct word by word pronunciation in Sheikh Al-Husary&apos;s clear reciting voice.
               </p>
             </div>
-            
+
             <div className="flex flex-col items-center text-center gap-6 p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-[#c8993c] transition-all duration-300 group hover:-translate-y-1">
               <div className="w-14 h-14 rounded-2xl bg-[#c8993c]/20 text-[#e8c96a] border border-[#c8993c]/40 flex items-center justify-center font-black text-xl group-hover:scale-110 transition-transform">
                 2
@@ -553,7 +486,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      
+
 
       {/* 6. FAQ ACCORDION */}
       <section className="py-20 px-6 bg-gradient-to-b from-white to-[#faf6ee]/50 border-b border-[#c8993c]/15 relative">
@@ -564,7 +497,7 @@ export default function LandingPage() {
               Common Questions
             </h2>
           </div>
-          
+
           <div className="flex flex-col gap-3">
             {FAQS.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
